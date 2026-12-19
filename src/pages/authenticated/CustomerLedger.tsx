@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -7,14 +8,18 @@ import {
   Wallet,
   X,
   RefreshCw,
+  MessageCircle,
+  AlertTriangle,
 } from "lucide-react";
 
 import {
   addCustomer,
   getLedgerData,
+  getOverdueReminders,
   recordLedgerTransaction,
   type LedgerCustomer,
   type LedgerTransaction,
+  type OverdueReminder,
 } from "../../services/ledgerService";
 
 import "./CustomerLedger.css";
@@ -24,6 +29,7 @@ type TransactionType = "credit" | "payment";
 function CustomerLedger() {
   const [customers, setCustomers] = useState<LedgerCustomer[]>([]);
   const [transactions, setTransactions] = useState<LedgerTransaction[]>([]);
+  const [overdueReminders, setOverdueReminders] = useState<OverdueReminder[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -55,10 +61,14 @@ function CustomerLedger() {
 
       setError("");
 
-      const data = await getLedgerData();
+      const [ledgerData, overdueData] = await Promise.all([
+        getLedgerData(),
+        getOverdueReminders(),
+      ]);
 
-      setCustomers(data.customers);
-      setTransactions(data.transactions);
+      setCustomers(ledgerData.customers);
+      setTransactions(ledgerData.transactions);
+      setOverdueReminders(overdueData);
     } catch (err) {
       setError(
         err instanceof Error
@@ -87,6 +97,15 @@ function CustomerLedger() {
   const customersWithDues = useMemo(
     () => customers.filter((customer) => customer.outstanding > 0).length,
     [customers]
+  );
+
+  const totalOverdue = useMemo(
+    () =>
+      overdueReminders.reduce(
+        (total, reminder) => total + reminder.overdue_amount,
+        0
+      ),
+    [overdueReminders]
   );
 
   const filteredCustomers = useMemo(() => {
@@ -118,6 +137,24 @@ function CustomerLedger() {
       hour: "2-digit",
       minute: "2-digit",
     });
+
+  function getWhatsAppLink(reminder: OverdueReminder) {
+    let whatsappPhone = reminder.phone.replace(/\D/g, "");
+
+    if (whatsappPhone.length === 10) {
+      whatsappPhone = `91${whatsappPhone}`;
+    }
+
+    const message =
+      `Hello ${reminder.customer_name},\n\n` +
+      `This is a friendly reminder from your kirana store regarding your pending udhari payment.\n\n` +
+      `Overdue amount: ${formatCurrency(reminder.overdue_amount)}\n` +
+      `Days overdue: ${reminder.days_overdue}\n\n` +
+      `Kindly clear the pending amount at your convenience. ` +
+      `Thank you for your support!`;
+
+    return `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
+  }
 
   async function handleAddCustomer() {
     const name = customerName.trim();
@@ -294,6 +331,114 @@ function CustomerLedger() {
         </div>
       </div>
 
+      {/* 15-day overdue reminders */}
+      <section className="auth-ledger-section">
+        <div className="auth-ledger-section-heading">
+          <div>
+            <h3>
+              <AlertTriangle
+                size={19}
+                style={{ display: "inline", marginRight: 8 }}
+              />
+              Overdue Udhari Reminders
+            </h3>
+            <p>
+              Customers with unpaid credit amounts that are at least 15 days old.
+            </p>
+          </div>
+        </div>
+
+        <div className="auth-ledger-stats">
+          <div className="auth-ledger-stat-card">
+            <div className="auth-ledger-stat-icon">
+              <AlertTriangle size={20} />
+            </div>
+            <span>Overdue Customers</span>
+            <h3>{overdueReminders.length}</h3>
+            <small>Require payment reminders</small>
+          </div>
+
+          <div className="auth-ledger-stat-card">
+            <div className="auth-ledger-stat-icon">
+              <Wallet size={20} />
+            </div>
+            <span>Total Overdue Amount</span>
+            <h3>{formatCurrency(totalOverdue)}</h3>
+            <small>Unpaid credit older than 15 days</small>
+          </div>
+        </div>
+
+        <div className="auth-ledger-table-wrap">
+          <table className="auth-ledger-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Phone Number</th>
+                <th>Overdue Amount</th>
+                <th>Days Overdue</th>
+                <th>Oldest Due Date</th>
+                <th>Reminder</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="auth-ledger-empty">
+                    Checking overdue payments...
+                  </td>
+                </tr>
+              ) : overdueReminders.length > 0 ? (
+                overdueReminders.map((reminder) => (
+                  <tr key={reminder.customer_id}>
+                    <td>
+                      <strong>{reminder.customer_name}</strong>
+                    </td>
+                    <td>{reminder.phone}</td>
+                    <td>
+                      <strong>
+                        {formatCurrency(reminder.overdue_amount)}
+                      </strong>
+                    </td>
+                    <td>
+                      <span className="auth-ledger-status pending">
+                        {reminder.days_overdue} days
+                      </span>
+                    </td>
+                    <td>{formatDate(reminder.oldest_due_date)}</td>
+                    <td>
+                      <a
+                        className="auth-ledger-action-btn"
+                        href={getWhatsAppLink(reminder)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Send WhatsApp reminder to ${reminder.customer_name}`}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          textDecoration: "none",
+                        }}
+                      >
+                        <MessageCircle size={15} />
+                        WhatsApp
+                      </a>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="auth-ledger-empty">
+                    No overdue payments. All dues are within the 15-day period!
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Customer accounts */}
       <section className="auth-ledger-section">
         <div className="auth-ledger-section-heading">
           <div>
@@ -334,7 +479,9 @@ function CustomerLedger() {
                 <tr key={customer.id}>
                   <td><strong>{customer.name}</strong></td>
                   <td>{customer.phone}</td>
-                  <td><strong>{formatCurrency(customer.outstanding)}</strong></td>
+                  <td>
+                    <strong>{formatCurrency(customer.outstanding)}</strong>
+                  </td>
                   <td>
                     <span
                       className={`auth-ledger-status ${
@@ -369,6 +516,7 @@ function CustomerLedger() {
         </div>
       </section>
 
+      {/* Recent transactions */}
       <section className="auth-ledger-section">
         <div className="auth-ledger-section-heading">
           <div>
@@ -412,7 +560,9 @@ function CustomerLedger() {
                       {transaction.type === "credit" ? "Credit" : "Payment"}
                     </span>
                   </td>
-                  <td><strong>{formatCurrency(transaction.amount)}</strong></td>
+                  <td>
+                    <strong>{formatCurrency(transaction.amount)}</strong>
+                  </td>
                   <td>{transaction.note || "—"}</td>
                   <td>{formatDate(transaction.created_at)}</td>
                 </tr>
@@ -430,6 +580,7 @@ function CustomerLedger() {
         </div>
       </section>
 
+      {/* Add customer modal */}
       {showCustomerForm && (
         <div className="auth-ledger-modal-backdrop">
           <div className="auth-ledger-modal">
@@ -471,6 +622,7 @@ function CustomerLedger() {
         </div>
       )}
 
+      {/* Record transaction modal */}
       {showTransactionForm && (
         <div className="auth-ledger-modal-backdrop">
           <div className="auth-ledger-modal">

@@ -11,6 +11,8 @@ import {
   Menu,
   X,
   LogOut,
+  Receipt,
+  FileClock,
 } from "lucide-react";
 
 import {
@@ -36,6 +38,8 @@ import AuthenticatedCustomerLedger from "./pages/authenticated/CustomerLedger";
 import AuthenticatedStockWatch from "./pages/authenticated/StockWatch";
 import SuppliersPrices from "./pages/authenticated/SuppliersPrices";
 import PurchasePlanner from "./pages/authenticated/PurchasePlanner";
+import Billing from "./pages/authenticated/Billing";
+import BillHistory from "./pages/authenticated/BillHistory";
 
 import {
   getCurrentSession,
@@ -54,7 +58,9 @@ const demoNavigation = [
 ];
 
 const appNavigation = [
+  { label: "Billing", path: "/app/billing", icon: Receipt },
   { label: "Customer Ledger", path: "/app/ledger", icon: Users },
+  { label: "Bill History", path: "/app/history", icon: FileClock },
   { label: "Stock Watch", path: "/app/stock", icon: Package },
   { label: "Suppliers & Prices", path: "/app/suppliers", icon: Truck },
   { label: "Purchase Planner", path: "/app/planner", icon: ClipboardList },
@@ -385,13 +391,15 @@ function App() {
         <Route path="planner" element={<DemoPurchasePlanner />} />
       </Route>
 
-      {/* Single authenticated workspace for all four modules */}
+      {/* Authenticated workspace */}
       <Route path="/app" element={<ProtectedWorkspace />}>
-        <Route index element={<Navigate to="ledger" replace />} />
+        <Route index element={<Navigate to="billing" replace />} />
+        <Route path="billing" element={<Billing />} />
         <Route
           path="ledger"
           element={<AuthenticatedCustomerLedger />}
         />
+        <Route path="history" element={<BillHistory />} />
         <Route
           path="stock"
           element={<AuthenticatedStockWatch />}

@@ -17,6 +17,15 @@ export type LedgerTransaction = {
   created_at: string;
 };
 
+export type OverdueReminder = {
+  customer_id: string;
+  customer_name: string;
+  phone: string;
+  overdue_amount: number;
+  oldest_due_date: string;
+  days_overdue: number;
+};
+
 async function getShopId(): Promise<string> {
   const { data, error } = await supabase
     .from("shops")
@@ -112,4 +121,82 @@ export async function recordLedgerTransaction(data: {
   if (error) throw error;
 
   return transactionId;
+}
+
+export async function getOverdueReminders(): Promise<OverdueReminder[]> {
+  const { customers, transactions } = await getLedgerData();
+
+  const now = new Date();
+  const overdueReminders: OverdueReminder[] = [];
+
+  for (const customer of customers) {
+    const customerTransactions = transactions
+      .filter((transaction) => transaction.customer_id === customer.id)
+      .sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() -
+          new Date(b.created_at).getTime()
+      );
+
+    const creditLots: {
+      remaining: number;
+      created_at: string;
+    }[] = [];
+
+    for (const transaction of customerTransactions) {
+      if (transaction.type === "credit") {
+        creditLots.push({
+          remaining: transaction.amount,
+          created_at: transaction.created_at,
+        });
+      } else {
+        let payment = transaction.amount;
+
+        for (const lot of creditLots) {
+          if (payment <= 0) break;
+
+          const used = Math.min(lot.remaining, payment);
+          lot.remaining -= used;
+          payment -= used;
+        }
+      }
+    }
+
+    const overdueLots = creditLots.filter((lot) => {
+      const age =
+        now.getTime() - new Date(lot.created_at).getTime();
+
+      return (
+        age >= 15 * 24 * 60 * 60 * 1000 &&
+        lot.remaining > 0
+      );
+    });
+
+    const overdueAmount = overdueLots.reduce(
+      (total, lot) => total + lot.remaining,
+      0
+    );
+
+    if (overdueAmount > 0) {
+      const oldest = overdueLots[0];
+
+      const daysOverdue = Math.floor(
+        (now.getTime() - new Date(oldest.created_at).getTime()) /
+          (24 * 60 * 60 * 1000)
+      );
+
+      overdueReminders.push({
+        customer_id: customer.id,
+        customer_name: customer.name,
+        phone: customer.phone,
+        overdue_amount: overdueAmount,
+        oldest_due_date: oldest.created_at,
+        days_overdue: daysOverdue,
+      });
+    }
+  }
+
+  return overdueReminders.sort(
+    (a, b) => b.overdue_amount - a.overdue_amount
+  );
 }

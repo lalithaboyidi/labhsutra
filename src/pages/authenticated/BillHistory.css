@@ -1,0 +1,144 @@
+
+.bill-history-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #172033;
+}
+
+.bill-history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bill-history-heading h2 {
+  margin: 0 0 6px;
+}
+
+.bill-history-heading p,
+.bill-history-card p {
+  margin: 4px 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.bill-history-heading button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+
+.bill-history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.bill-history-card {
+  padding: 18px;
+  border: 1px solid #e6ebf2;
+  border-radius: 12px;
+  background: white;
+}
+
+.bill-history-card-heading,
+.bill-history-amounts,
+.bill-history-items > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bill-history-card-heading small {
+  color: #849087;
+  font-size: 11px;
+}
+
+.bill-history-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bill-history-status.paid {
+  background: #eaf5ed;
+  color: #378052;
+}
+
+.bill-history-status.partial,
+.bill-history-status.credit {
+  background: #fff3df;
+  color: #bd812c;
+}
+
+.bill-history-amounts {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #eef1ed;
+  border-bottom: 1px solid #eef1ed;
+}
+
+.bill-history-amounts div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 90px;
+}
+
+.bill-history-amounts span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.bill-history-details {
+  margin-top: 13px;
+  padding: 8px 12px;
+  border: 1px solid #dce8df;
+  border-radius: 7px;
+  background: #f5faf6;
+  color: #246b4b;
+  cursor: pointer;
+}
+
+.bill-history-items {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f7f9fc;
+  font-size: 13px;
+}
+
+.bill-history-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.bill-history-empty {
+  padding: 40px;
+  text-align: center;
+  color: #718096;
+}
+
+@media (max-width: 480px) {
+  .bill-history-heading {
+    align-items: flex-start;
+  }
+
+  .bill-history-amounts {
+    justify-content: space-between;
+  }
+}

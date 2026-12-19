@@ -9,20 +9,43 @@ export type InventoryProduct = {
   reorder_level: number;
   unit_price: number;
   created_at: string;
+  is_active: boolean;
 };
 
 export async function getInventoryProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, category, quantity, reorder_level, unit_price, created_at"
+      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active"
     )
+    .eq("is_active", true)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
   return (data ?? []).map((product) => ({
     ...product,
+    quantity: Number(product.quantity),
+    reorder_level: Number(product.reorder_level),
+    unit_price: Number(product.unit_price),
+  })) as InventoryProduct[];
+}
+
+export async function getArchivedInventoryProducts() {
+  const { data, error } = await supabase
+    .from("products")
+    .select(
+      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active"
+    )
+    .eq("is_active", false)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((product) => ({
+    ...product,
+    quantity: Number(product.quantity),
+    reorder_level: Number(product.reorder_level),
     unit_price: Number(product.unit_price),
   })) as InventoryProduct[];
 }
@@ -41,6 +64,68 @@ export async function createInventoryProduct(product: {
     p_reorder_level: product.reorderLevel,
     p_unit_price: product.unitPrice,
   });
+
+  if (error) throw error;
+
+  return data;
+}
+
+export async function updateInventoryProduct(
+  productId: string,
+  product: {
+    name: string;
+    category: string;
+    reorderLevel: number;
+    unitPrice: number;
+  }
+) {
+  const { data, error } = await supabase
+    .from("products")
+    .update({
+      name: product.name.trim(),
+      category: product.category.trim() || null,
+      reorder_level: product.reorderLevel,
+      unit_price: product.unitPrice,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", productId)
+    .eq("is_active", true)
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
+export async function archiveInventoryProduct(productId: string) {
+  const { data, error } = await supabase
+    .from("products")
+    .update({
+      is_active: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", productId)
+    .eq("is_active", true)
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
+export async function restoreInventoryProduct(productId: string) {
+  const { data, error } = await supabase
+    .from("products")
+    .update({
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", productId)
+    .eq("is_active", false)
+    .select("id")
+    .single();
 
   if (error) throw error;
 
