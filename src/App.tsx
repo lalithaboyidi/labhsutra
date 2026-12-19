@@ -10,6 +10,7 @@ import {
   Bell,
   Menu,
   X,
+  BarChart3,
   LogOut,
   Receipt,
   FileClock,
@@ -40,6 +41,7 @@ import SuppliersPrices from "./pages/authenticated/SuppliersPrices";
 import PurchasePlanner from "./pages/authenticated/PurchasePlanner";
 import Billing from "./pages/authenticated/Billing";
 import BillHistory from "./pages/authenticated/BillHistory";
+import ProfitInsights from "./pages/authenticated/ProfitInsights";
 
 import {
   getCurrentSession,
@@ -64,6 +66,7 @@ const appNavigation = [
   { label: "Stock Watch", path: "/app/stock", icon: Package },
   { label: "Suppliers & Prices", path: "/app/suppliers", icon: Truck },
   { label: "Purchase Planner", path: "/app/planner", icon: ClipboardList },
+  { label: "Profit Insights", path: "/app/profit", icon: BarChart3 },
 ];
 
 function Workspace() {
@@ -412,8 +415,13 @@ function App() {
           path="planner"
           element={<PurchasePlanner />}
         />
+        <Route
+          path="profit"
+          element={<ProfitInsights />}
+        />
       </Route>
 
+      {/* Unknown routes */}
       <Route
         path="*"
         element={<Navigate to="/" replace />}
