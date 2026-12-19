@@ -10,13 +10,14 @@ export type InventoryProduct = {
   unit_price: number;
   created_at: string;
   is_active: boolean;
+  expiry_date: string | null;
 };
 
 export async function getInventoryProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active"
+      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active, expiry_date"
     )
     .eq("is_active", true)
     .order("created_at", { ascending: false });
@@ -35,7 +36,7 @@ export async function getArchivedInventoryProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active"
+      "id, name, category, quantity, reorder_level, unit_price, created_at, is_active, expiry_date"
     )
     .eq("is_active", false)
     .order("created_at", { ascending: false });
@@ -56,6 +57,7 @@ export async function createInventoryProduct(product: {
   quantity: number;
   reorderLevel: number;
   unitPrice: number;
+  expiryDate?: string;
 }) {
   const { data, error } = await supabase.rpc("create_product", {
     p_name: product.name.trim(),
@@ -67,6 +69,15 @@ export async function createInventoryProduct(product: {
 
   if (error) throw error;
 
+
+  if (product.expiryDate && data) {
+    const { error: expiryError } = await supabase
+      .from("products")
+      .update({ expiry_date: product.expiryDate })
+      .eq("id", data);
+
+    if (expiryError) throw expiryError;
+  }
   return data;
 }
 
@@ -77,6 +88,7 @@ export async function updateInventoryProduct(
     category: string;
     reorderLevel: number;
     unitPrice: number;
+    expiryDate?: string;
   }
 ) {
   const { data, error } = await supabase
@@ -86,6 +98,7 @@ export async function updateInventoryProduct(
       category: product.category.trim() || null,
       reorder_level: product.reorderLevel,
       unit_price: product.unitPrice,
+      expiry_date: product.expiryDate || null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", productId)
@@ -94,6 +107,7 @@ export async function updateInventoryProduct(
     .single();
 
   if (error) throw error;
+
 
   return data;
 }
@@ -112,6 +126,7 @@ export async function archiveInventoryProduct(productId: string) {
 
   if (error) throw error;
 
+
   return data;
 }
 
@@ -128,6 +143,7 @@ export async function restoreInventoryProduct(productId: string) {
     .single();
 
   if (error) throw error;
+
 
   return data;
 }
@@ -150,5 +166,8 @@ export async function recordInventoryMovement(movement: {
 
   if (error) throw error;
 
+
   return data;
 }
+
+

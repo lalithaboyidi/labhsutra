@@ -22,6 +22,7 @@ import {
   updateInventoryProduct,
   type InventoryProduct,
 } from "../../services/inventoryService";
+import InventoryForecast from "../../components/InventoryForecast";
 import "./StockWatch.css";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -36,6 +37,7 @@ type ProductForm = {
   quantity: string;
   reorderLevel: string;
   unitPrice: string;
+  expiryDate: string;
 };
 
 const emptyForm: ProductForm = {
@@ -44,6 +46,7 @@ const emptyForm: ProductForm = {
   quantity: "",
   reorderLevel: "",
   unitPrice: "",
+  expiryDate: "",
 };
 
 function getStockStatus(product: InventoryProduct) {
@@ -157,6 +160,7 @@ export default function StockWatch() {
       quantity: String(product.quantity),
       reorderLevel: String(product.reorder_level),
       unitPrice: String(product.unit_price),
+      expiryDate: product.expiry_date ?? "",
     });
 
     setShowModal(true);
@@ -187,7 +191,7 @@ export default function StockWatch() {
       return null;
     }
 
-    return { quantity, reorderLevel, unitPrice };
+    return { quantity, reorderLevel, unitPrice, expiryDate: form.expiryDate };
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -207,6 +211,7 @@ export default function StockWatch() {
           quantity: values.quantity,
           reorderLevel: values.reorderLevel,
           unitPrice: values.unitPrice,
+          expiryDate: values.expiryDate,
         });
       } else {
         await updateInventoryProduct(editingProduct.id, {
@@ -214,6 +219,7 @@ export default function StockWatch() {
           category: form.category,
           reorderLevel: values.reorderLevel,
           unitPrice: values.unitPrice,
+          expiryDate: values.expiryDate,
         });
 
         const difference =
@@ -305,6 +311,21 @@ export default function StockWatch() {
     }
   }
 
+  const expiryAlerts = products
+    .filter((product) => product.expiry_date)
+    .map((product) => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const expiry = new Date(`${product.expiry_date}T00:00:00`);
+      const daysLeft = Math.round(
+        (expiry.getTime() - today.getTime()) / 86400000
+      );
+
+      return { ...product, daysLeft };
+    })
+    .filter((product) => product.daysLeft <= 7)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
   return (
     <div className="stock-page">
       <div className="stock-heading">
@@ -379,6 +400,40 @@ export default function StockWatch() {
         </div>
       </div>
 
+      {expiryAlerts.length > 0 && (
+        <section className="stock-section">
+          <div className="stock-section-heading">
+            <div>
+              <h2>Expiry Alerts</h2>
+              <p>Products expired or expiring within 7 days</p>
+            </div>
+            <AlertTriangle size={22} color="#dc2626" />
+          </div>
+
+          {expiryAlerts.map((product) => (
+            <div
+              key={product.id}
+              style={{
+                padding: "12px",
+                marginBottom: "8px",
+                borderRadius: "8px",
+                background: "#fff1f2",
+                color: "#991b1b",
+              }}
+            >
+              <strong>{product.name}</strong>
+              {" — "}
+              {product.daysLeft < 0
+                ? `Expired ${Math.abs(product.daysLeft)} day(s) ago`
+                : product.daysLeft === 0
+                  ? "Expires today"
+                  : `Expires in ${product.daysLeft} day(s)`}
+            </div>
+          ))}
+        </section>
+      )}
+      <InventoryForecast products={products} />
+
       <section className="stock-section">
         <div className="stock-section-heading">
           <div>
@@ -430,7 +485,7 @@ export default function StockWatch() {
                       <td>
                         <strong>{product.name}</strong>
                       </td>
-                      <td>{product.category || "—"}</td>
+                      <td>{product.category || "â€”"}</td>
                       <td>{product.quantity}</td>
                       <td>{product.reorder_level}</td>
                       <td>{currency.format(product.unit_price)}</td>
@@ -485,6 +540,7 @@ export default function StockWatch() {
         )}
       </section>
 
+
       <section className="stock-section">
         <div className="stock-section-heading">
           <div>
@@ -530,7 +586,7 @@ export default function StockWatch() {
                       <td>
                         <strong>{product.name}</strong>
                       </td>
-                      <td>{product.category || "—"}</td>
+                      <td>{product.category || "â€”"}</td>
                       <td>{product.quantity}</td>
                       <td>{product.reorder_level}</td>
                       <td>{currency.format(product.unit_price)}</td>
@@ -637,7 +693,7 @@ export default function StockWatch() {
               </label>
 
               <label>
-                Unit Selling Price (₹)
+                Unit Selling Price (â‚¹)
                 <input
                   type="number"
                   min="0.01"
@@ -650,6 +706,16 @@ export default function StockWatch() {
                 />
               </label>
 
+              <label>
+                Expiry Date (optional)
+                <input
+                  type="date"
+                  value={form.expiryDate}
+                  onChange={(event) =>
+                    updateForm("expiryDate", event.target.value)
+                  }
+                />
+              </label>
               <div className="stock-actions">
                 <button
                   type="button"
@@ -679,3 +745,4 @@ export default function StockWatch() {
     </div>
   );
 }
+
