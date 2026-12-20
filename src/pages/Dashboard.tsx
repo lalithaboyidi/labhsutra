@@ -1,4 +1,6 @@
 
+import { useTranslation } from "react-i18next";
+
 import {
   Users,
   ClipboardList,
@@ -10,62 +12,67 @@ import {
   ArrowDownRight,
 } from "lucide-react";
 
-const stats = [
-  {
-    title: "Customer Outstanding",
-    value: "₹42,500",
-    change: "8.2%",
-    description: "vs. last month",
-    icon: Users,
-    trend: "up",
-  },
-  {
-    title: "Available Cash",
-    value: "₹68,000",
-    change: "5.4%",
-    description: "vs. last month",
-    icon: Wallet,
-    trend: "up",
-  },
-  {
-    title: "Low Stock Items",
-    value: "08",
-    change: "3 items",
-    description: "need attention",
-    icon: AlertTriangle,
-    trend: "down",
-  },
-  {
-    title: "Planned Purchases",
-    value: "₹24,800",
-    change: "04",
-    description: "items planned",
-    icon: ShoppingCart,
-    trend: "up",
-  },
-];
-
 function Dashboard() {
+  const { t } = useTranslation();
+
   const hour = new Date().getHours();
 
   const greeting =
     hour >= 5 && hour < 12
-      ? "Good morning"
+      ? t("dashboard.goodMorning")
       : hour >= 12 && hour < 17
-        ? "Good afternoon"
-        : "Good evening";
+        ? t("dashboard.goodAfternoon")
+        : t("dashboard.goodEvening");
+
+  const stats = [
+    {
+      title: t("dashboard.outstanding"),
+      value: "₹42,500",
+      change: "8.2%",
+      description: t("dashboard.lastMonth"),
+      icon: Users,
+      trend: "up",
+    },
+    {
+      title: t("dashboard.cash"),
+      value: "₹68,000",
+      change: "5.4%",
+      description: t("dashboard.lastMonth"),
+      icon: Wallet,
+      trend: "up",
+    },
+    {
+      title: t("dashboard.lowStock"),
+      value: "08",
+      change: t("dashboard.threeItems"),
+      description: t("dashboard.needAttention"),
+      icon: AlertTriangle,
+      trend: "down",
+    },
+    {
+      title: t("dashboard.purchases"),
+      value: "₹24,800",
+      change: "04",
+      description: t("dashboard.itemsPlanned"),
+      icon: ShoppingCart,
+      trend: "up",
+    },
+  ];
 
   return (
     <>
       <section className="welcome-section">
         <div>
-          <p className="date-label">YOUR BUSINESS OVERVIEW</p>
-          <h2>{greeting}, Shop Owner! 👋</h2>
-          <p>Here's what's happening with your store today.</p>
+          <p className="date-label">{t("dashboard.overview")}</p>
+          <h2>
+            {greeting}, {t("dashboard.shopOwner")}! 👋
+          </h2>
+          <p>{t("dashboard.today")}</p>
         </div>
+
         <button className="primary-button">
           <Plus size={18} />
-          Quick action
+          {t("dashboard.quickAction")}
         </button>
       </section>
 
@@ -99,6 +106,7 @@ function Dashboard() {
                   )}
                   {stat.change}
                 </span>
+
                 <span>{stat.description}</span>
               </div>
             </article>
@@ -110,61 +118,79 @@ function Dashboard() {
         <article className="panel activity-panel">
           <div className="panel-header">
             <div>
-              <h3>Recent Activity</h3>
-              <p>Your latest store transactions</p>
+              <h3>{t("dashboard.recentActivity")}</h3>
+              <p>{t("dashboard.transactions")}</p>
             </div>
-            <button className="text-button">View all</button>
+
+            <button className="text-button">
+              {t("dashboard.viewAll")}
+            </button>
           </div>
 
           <div className="empty-state">
             <div className="empty-icon">
               <ClipboardList size={25} />
             </div>
-            <strong>Your activity will appear here</strong>
-            <p>
-              Customer payments and stock updates will show up here.
-            </p>
+
+            <strong>{t("dashboard.emptyActivity")}</strong>
+
+            <p>{t("dashboard.activityDescription")}</p>
           </div>
         </article>
 
         <article className="panel stock-panel">
           <div className="panel-header">
             <div>
-              <h3>Stock Alerts</h3>
-              <p>Items that need attention</p>
+              <h3>{t("dashboard.stockAlerts")}</h3>
+              <p>{t("dashboard.attention")}</p>
             </div>
-            <span className="alert-count">08 alerts</span>
+
+            <span className="alert-count">
+              {t("dashboard.alerts")}
+            </span>
           </div>
 
           <div className="stock-alert">
             <div className="product-dot">R</div>
+
             <div className="product-info">
-              <strong>Rice – 25 kg</strong>
-              <span>Only 2 bags left</span>
+              <strong>{t("dashboard.rice")}</strong>
+              <span>{t("dashboard.riceStock")}</span>
             </div>
-            <span className="stock-status">Low stock</span>
+
+            <span className="stock-status">
+              {t("dashboard.lowStockLabel")}
+            </span>
           </div>
 
           <div className="stock-alert">
             <div className="product-dot">S</div>
+
             <div className="product-info">
-              <strong>Sugar – 1 kg</strong>
-              <span>Only 5 packs left</span>
+              <strong>{t("dashboard.sugar")}</strong>
+              <span>{t("dashboard.sugarStock")}</span>
             </div>
-            <span className="stock-status">Low stock</span>
+
+            <span className="stock-status">
+              {t("dashboard.lowStockLabel")}
+            </span>
           </div>
 
           <div className="stock-alert">
             <div className="product-dot">O</div>
+
             <div className="product-info">
-              <strong>Cooking Oil – 1 L</strong>
-              <span>Out of stock</span>
+              <strong>{t("dashboard.oil")}</strong>
+              <span>{t("dashboard.outOfStock")}</span>
             </div>
-            <span className="stock-status out">Out</span>
+
+            <span className="stock-status out">
+              {t("dashboard.out")}
+            </span>
           </div>
 
           <button className="text-button stock-link">
-            View all stock alerts →
+            {t("dashboard.viewAlerts")} →
           </button>
         </article>
       </section>
@@ -173,22 +199,20 @@ function Dashboard() {
         <div className="banner-icon">
           <ShoppingCart size={23} />
         </div>
+
         <div>
-          <h3>Plan your next purchase</h3>
-          <p>
-            Compare supplier prices and make the most of your available cash.
-          </p>
+          <h3>{t("dashboard.planPurchase")}</h3>
+          <p>{t("dashboard.purchaseDescription")}</p>
         </div>
+
         <button className="banner-button">
-          Open planner <ArrowUpRight size={16} />
+          {t("dashboard.openPlanner")} <ArrowUpRight size={16} />
         </button>
       </section>
 
       <footer className="page-footer">
-        <span>
-          LabhSutra — Know your money. Plan your purchases. Grow your business.
-        </span>
-        <span>Demo dashboard · Sample data</span>
+        <span>{t("dashboard.footer")}</span>
+        <span>{t("dashboard.demo")}</span>
       </footer>
     </>
   );

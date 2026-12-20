@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
   Users,
@@ -43,6 +44,9 @@ import Billing from "./pages/authenticated/Billing";
 import BillHistory from "./pages/authenticated/BillHistory";
 import ProfitInsights from "./pages/authenticated/ProfitInsights";
 
+import LanguageSwitcher from "./components/LanguageSwitcher";
+import Onboarding from "./components/Onboarding";
+
 import {
   getCurrentSession,
   onAuthStateChange,
@@ -52,30 +56,30 @@ import {
 import "./App.css";
 
 const demoNavigation = [
-  { label: "Dashboard", path: "/demo", icon: LayoutDashboard },
-  { label: "Customer Ledger", path: "/demo/ledger", icon: Users },
-  { label: "Stock Watch", path: "/demo/stock", icon: Package },
-  { label: "Suppliers & Prices", path: "/demo/suppliers", icon: Truck },
-  { label: "Purchase Planner", path: "/demo/planner", icon: ClipboardList },
+  { key: "dashboard", path: "/demo", icon: LayoutDashboard },
+  { key: "ledger", path: "/demo/ledger", icon: Users },
+  { key: "stock", path: "/demo/stock", icon: Package },
+  { key: "suppliers", path: "/demo/suppliers", icon: Truck },
+  { key: "planner", path: "/demo/planner", icon: ClipboardList },
 ];
 
 const appNavigation = [
-  { label: "Billing", path: "/app/billing", icon: Receipt },
-  { label: "Customer Ledger", path: "/app/ledger", icon: Users },
-  { label: "Bill History", path: "/app/history", icon: FileClock },
-  { label: "Stock Watch", path: "/app/stock", icon: Package },
-  { label: "Suppliers & Prices", path: "/app/suppliers", icon: Truck },
-  { label: "Purchase Planner", path: "/app/planner", icon: ClipboardList },
-  { label: "Profit Insights", path: "/app/profit", icon: BarChart3 },
+  { key: "billing", path: "/app/billing", icon: Receipt },
+  { key: "ledger", path: "/app/ledger", icon: Users },
+  { key: "history", path: "/app/history", icon: FileClock },
+  { key: "stock", path: "/app/stock", icon: Package },
+  { key: "suppliers", path: "/app/suppliers", icon: Truck },
+  { key: "planner", path: "/app/planner", icon: ClipboardList },
+  { key: "profit", path: "/app/profit", icon: BarChart3 },
 ];
 
 function Workspace() {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
   const activePage =
-    demoNavigation.find((item) => item.path === location.pathname)?.label ??
-    "Dashboard";
+    t(`nav.${demoNavigation.find((item) => item.path === location.pathname)?.key ?? "dashboard"}`);
 
   return (
     <div className="app-container">
@@ -89,7 +93,7 @@ function Workspace() {
           <button
             className="close-menu"
             onClick={() => setMenuOpen(false)}
-            aria-label="Close menu"
+            aria-label={t("common.closeMenu")}
           >
             <X size={20} />
           </button>
@@ -99,11 +103,11 @@ function Workspace() {
           <div className="shop-avatar">KS</div>
           <div>
             <strong>Krishna Stores</strong>
-            <span>Shop Owner · Demo</span>
+            <span>{t("common.shopOwnerDemo")}</span>
           </div>
         </div>
 
-        <p className="nav-heading">WORKSPACE</p>
+        <p className="nav-heading">{t("common.workspace")}</p>
 
         <nav className="navigation">
           {demoNavigation.map((item) => {
@@ -119,7 +123,7 @@ function Workspace() {
                 onClick={() => setMenuOpen(false)}
               >
                 <Icon size={19} />
-                <span>{item.label}</span>
+                <span>{t(`nav.${item.key}`)}</span>
               </NavLink>
             );
           })}
@@ -127,8 +131,8 @@ function Workspace() {
 
         <div className="sidebar-bottom">
           <div className="help-card">
-            <strong>Grow your business</strong>
-            <p>Make smarter decisions with LabhSutra.</p>
+            <strong>{t("common.growBusiness")}</strong>
+            <p>{t("common.growBusinessText")}</p>
           </div>
           <div className="sidebar-footer">LabhSutra © 2026</div>
         </div>
@@ -138,7 +142,7 @@ function Workspace() {
         <button
           className="mobile-overlay"
           onClick={() => setMenuOpen(false)}
-          aria-label="Close navigation"
+          aria-label={t("common.closeMenu")}
         />
       )}
 
@@ -148,21 +152,23 @@ function Workspace() {
             <button
               className="menu-button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              aria-label={t("common.openMenu")}
             >
               <Menu size={22} />
             </button>
             <div>
-              <p className="breadcrumb">Workspace / {activePage}</p>
+              <p className="breadcrumb">{t("common.workspace")} / {activePage}</p>
               <h1>{activePage}</h1>
             </div>
           </div>
 
           <div className="topbar-actions">
-            <button className="search-button" aria-label="Search">
+            <LanguageSwitcher />
+
+            <button className="search-button" aria-label={t("common.search")}>
               <Search size={19} />
             </button>
-            <button className="notification-button" aria-label="Notifications">
+            <button className="notification-button" aria-label={t("common.notifications")}>
               <Bell size={19} />
               <span />
             </button>
@@ -179,6 +185,7 @@ function Workspace() {
 }
 
 function ProtectedWorkspace() {
+  const { t } = useTranslation();
   const [session, setSession] = useState<
     Awaited<ReturnType<typeof getCurrentSession>>
   >(null);
@@ -226,7 +233,7 @@ function ProtectedWorkspace() {
       <div className="app-container">
         <main className="main-content">
           <div className="page-content">
-            <p>Checking your account...</p>
+            <p>{t("common.checkingAccount")}</p>
           </div>
         </main>
       </div>
@@ -256,9 +263,7 @@ function ProtectedWorkspace() {
       .join("")
       .toUpperCase() || "LS";
 
-  const activePage =
-    appNavigation.find((item) => item.path === location.pathname)?.label ??
-    "Workspace";
+  const activePage = t(`nav.${appNavigation.find((item) => item.path === location.pathname)?.key ?? "workspace"}`);
 
   const handleSignOut = async () => {
     try {
@@ -268,7 +273,7 @@ function ProtectedWorkspace() {
       alert(
         error instanceof Error
           ? error.message
-          : "Unable to sign out. Please try again."
+          : t("common.signOutError")
       );
     }
   };
@@ -285,7 +290,7 @@ function ProtectedWorkspace() {
           <button
             className="close-menu"
             onClick={() => setMenuOpen(false)}
-            aria-label="Close menu"
+            aria-label={t("common.closeMenu")}
           >
             <X size={20} />
           </button>
@@ -299,7 +304,7 @@ function ProtectedWorkspace() {
           </div>
         </div>
 
-        <p className="nav-heading">MY WORKSPACE</p>
+        <p className="nav-heading">{t("common.myWorkspace")}</p>
 
         <nav className="navigation">
           {appNavigation.map((item) => {
@@ -316,7 +321,7 @@ function ProtectedWorkspace() {
                 onClick={() => setMenuOpen(false)}
               >
                 <Icon size={19} />
-                <span>{item.label}</span>
+                <span>{t(`nav.${item.key}`)}</span>
               </NavLink>
             );
           })}
@@ -324,13 +329,13 @@ function ProtectedWorkspace() {
 
         <div className="sidebar-bottom">
           <div className="help-card">
-            <strong>Your business. Your records.</strong>
-            <p>Your authenticated LabhSutra workspace.</p>
+            <strong>{t("common.authWorkspaceTitle")}</strong>
+            <p>{t("common.authWorkspaceText")}</p>
           </div>
 
           <button className="nav-item" onClick={handleSignOut}>
             <LogOut size={19} />
-            <span>Sign Out</span>
+            <span>{t("common.signOut")}</span>
           </button>
 
           <div className="sidebar-footer">LabhSutra © 2026</div>
@@ -341,7 +346,7 @@ function ProtectedWorkspace() {
         <button
           className="mobile-overlay"
           onClick={() => setMenuOpen(false)}
-          aria-label="Close navigation"
+          aria-label={t("common.closeMenu")}
         />
       )}
 
@@ -351,20 +356,21 @@ function ProtectedWorkspace() {
             <button
               className="menu-button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              aria-label={t("common.openMenu")}
             >
               <Menu size={22} />
             </button>
 
             <div>
               <p className="breadcrumb">
-                My Workspace / {activePage}
+                {t("common.myWorkspace")} / {activePage}
               </p>
               <h1>{activePage}</h1>
             </div>
           </div>
 
           <div className="topbar-actions">
+            <LanguageSwitcher />
             <div className="profile-avatar">{initials.charAt(0)}</div>
           </div>
         </header>
@@ -379,6 +385,7 @@ function ProtectedWorkspace() {
 
 function App() {
   return (
+    <>
     <Routes>
       <Route path="/" element={<LandingPage />} />
 
@@ -427,6 +434,8 @@ function App() {
         element={<Navigate to="/" replace />}
       />
     </Routes>
+    <Onboarding />
+    </>
   );
 }
 

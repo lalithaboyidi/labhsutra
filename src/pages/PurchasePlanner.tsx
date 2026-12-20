@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ShoppingCart,
   Plus,
@@ -40,6 +41,7 @@ const demoOffers: Offer[] = [
 const AVAILABLE_CASH = 68000;
 
 function PurchasePlanner() {
+  const { t } = useTranslation();
   const [items, setItems] = useState<PlanItem[]>([]);
   const [selectedOffer, setSelectedOffer] = useState("1");
   const [quantity, setQuantity] = useState("5");
@@ -56,7 +58,7 @@ function PurchasePlanner() {
     const qty = Number(quantity);
 
     if (!offer || !Number.isInteger(qty) || qty < offer.moq) {
-      alert(`Minimum order quantity is ${offer?.moq ?? 1}.`);
+      alert(t("demoPlanner.minimumOrderError", { quantity: offer?.moq ?? 1 }));
       return;
     }
 
@@ -77,46 +79,46 @@ function PurchasePlanner() {
     <div className="planner-page">
       <div className="planner-heading">
         <div>
-          <span className="planner-eyebrow">SMART PURCHASE MANAGEMENT</span>
-          <h1>Purchase Planner</h1>
-          <p>Plan your stock purchases and keep spending under control.</p>
+          <span className="planner-eyebrow">{t("demoPlanner.eyebrow")}</span>
+          <h1>{t("nav.planner")}</h1>
+          <p>{t("demoPlanner.subtitle")}</p>
         </div>
-        <span className="planner-demo-label">DEMO DATA</span>
+        <span className="planner-demo-label">{t("common.demoData")}</span>
       </div>
 
       <div className="planner-summary">
         <div className="planner-stat">
-          <span><Wallet size={18} /> Available Cash</span>
+          <span><Wallet size={18} /> {t("demoPlanner.availableCash")}</span>
           <h2>₹{AVAILABLE_CASH.toLocaleString("en-IN")}</h2>
-          <small>Sample cash balance</small>
+          <small>{t("demoPlanner.sampleCash")}</small>
         </div>
 
         <div className="planner-stat">
-          <span><ShoppingCart size={18} /> Planned Purchases</span>
+          <span><ShoppingCart size={18} /> {t("demoPlanner.plannedPurchases")}</span>
           <h2>₹{total.toLocaleString("en-IN")}</h2>
-          <small>{items.length} purchase items</small>
+          <small>{t("demoPlanner.purchaseItems", { count: items.length })}</small>
         </div>
 
         <div className="planner-stat">
-          <span><IndianRupee size={18} /> Remaining Budget</span>
+          <span><IndianRupee size={18} /> {t("demoPlanner.remainingBudget")}</span>
           <h2 className={withinBudget ? "planner-positive" : "planner-negative"}>
             ₹{remaining.toLocaleString("en-IN")}
           </h2>
-          <small>After planned purchases</small>
+          <small>{t("demoPlanner.afterPurchases")}</small>
         </div>
       </div>
 
       <section className="planner-card">
         <div className="planner-section-heading">
           <div>
-            <h2><Plus size={19} /> Add Purchase</h2>
-            <p>Select a supplier offer and enter your required quantity.</p>
+            <h2><Plus size={19} /> {t("demoPlanner.addPurchase")}</h2>
+            <p>{t("demoPlanner.addDescription")}</p>
           </div>
         </div>
 
         <div className="planner-add-form">
           <label>
-            Product & Supplier
+            {t("demoPlanner.productSupplier")}
             <select
               value={selectedOffer}
               onChange={(event) => {
@@ -136,7 +138,7 @@ function PurchasePlanner() {
           </label>
 
           <label>
-            Quantity
+            {t("demoPlanner.quantity")}
             <input
               type="number"
               min="1"
@@ -147,39 +149,39 @@ function PurchasePlanner() {
           </label>
 
           <button className="planner-add-button" onClick={addItem}>
-            <Plus size={17} /> Add to Plan
+            <Plus size={17} /> {t("demoPlanner.addToPlan")}
           </button>
         </div>
 
         <p className="planner-hint">
-          <Package size={15} /> Minimum order quantity (MOQ) is different for each supplier.
+          <Package size={15} /> {t("demoPlanner.moqHint")}
         </p>
       </section>
 
       <section className="planner-card">
         <div className="planner-section-heading">
           <div>
-            <h2><ShoppingCart size={19} /> Your Purchase List</h2>
-            <p>Review your selected products before purchasing.</p>
+            <h2><ShoppingCart size={19} /> {t("demoPlanner.purchaseList")}</h2>
+            <p>{t("demoPlanner.reviewDescription")}</p>
           </div>
         </div>
 
         {items.length === 0 ? (
           <div className="planner-empty">
             <ShoppingCart size={32} />
-            <h3>No purchases planned yet</h3>
-            <p>Add products above to start planning your purchases.</p>
+            <h3>{t("demoPlanner.noPurchases")}</h3>
+            <p>{t("demoPlanner.emptyDescription")}</p>
           </div>
         ) : (
           <div className="planner-table-wrap">
             <table className="planner-table">
               <thead>
                 <tr>
-                  <th>Product</th>
-                  <th>Supplier</th>
-                  <th>Quantity</th>
-                  <th>Unit Price</th>
-                  <th>Total</th>
+                  <th>{t("demoPlanner.product")}</th>
+                  <th>{t("demoPlanner.supplier")}</th>
+                  <th>{t("demoPlanner.quantity")}</th>
+                  <th>{t("demoPlanner.unitPrice")}</th>
+                  <th>{t("demoPlanner.total")}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -202,7 +204,7 @@ function PurchasePlanner() {
                         <button
                           className="planner-remove"
                           onClick={() => removeItem(item.id)}
-                          aria-label="Remove purchase"
+                          aria-label={t("demoPlanner.removePurchase")}
                         >
                           <Trash2 size={17} />
                         </button>
@@ -216,7 +218,7 @@ function PurchasePlanner() {
         )}
 
         <div className="planner-total-row">
-          <span>Grand Total</span>
+          <span>{t("demoPlanner.grandTotal")}</span>
           <strong>₹{total.toLocaleString("en-IN")}</strong>
         </div>
       </section>
@@ -224,18 +226,17 @@ function PurchasePlanner() {
       <section className={`planner-budget ${withinBudget ? "budget-ok" : "budget-warning"}`}>
         {withinBudget ? <CheckCircle size={22} /> : <AlertCircle size={22} />}
         <div>
-          <h3>{withinBudget ? "Purchase plan is within budget" : "Budget exceeded"}</h3>
+          <h3>{withinBudget ? t("demoPlanner.withinBudget") : t("demoPlanner.budgetExceeded")}</h3>
           <p>
             {withinBudget
-              ? `You will have ₹${remaining.toLocaleString("en-IN")} remaining after these purchases.`
-              : `You need ₹${Math.abs(remaining).toLocaleString("en-IN")} more to cover this purchase plan.`}
+              ? t("demoPlanner.remainingAfter", { amount: `₹${remaining.toLocaleString("en-IN")}` })
+              : t("demoPlanner.needMore", { amount: `₹${Math.abs(remaining).toLocaleString("en-IN")}` })}
           </p>
         </div>
       </section>
 
       <p className="planner-disclaimer">
-        Demo only: supplier offers and available cash are sample values.
-        Verify prices, availability and supplier details before purchasing.
+        {t("demoPlanner.disclaimer")}
       </p>
     </div>
   );

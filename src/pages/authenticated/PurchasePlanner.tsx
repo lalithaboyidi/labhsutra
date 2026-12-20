@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Trash2,
@@ -27,6 +28,7 @@ type PlannerItem = {
 };
 
 function PurchasePlanner() {
+  const { t, i18n } = useTranslation();
   const [offers, setOffers] = useState<SupplierOffer[]>([]);
   const [plans, setPlans] = useState<SavedPurchasePlan[]>([]);
   const [items, setItems] = useState<PlannerItem[]>([]);
@@ -54,7 +56,7 @@ function PurchasePlanner() {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to load purchase planner data."
+          : t("purchasePlanner.loadFailure")
       );
     } finally {
       setLoading(false);
@@ -63,7 +65,7 @@ function PurchasePlanner() {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [t]);
 
   const selectedOfferData = offers.find(
     (offer) => offer.id === selectedOffer
@@ -86,7 +88,7 @@ function PurchasePlanner() {
     setSuccess("");
 
     if (!selectedOfferData) {
-      setError("Please select a supplier offer.");
+      setError(t("purchasePlanner.selectOffer"));
       return;
     }
 
@@ -97,7 +99,7 @@ function PurchasePlanner() {
       parsedQuantity < selectedOfferData.moq
     ) {
       setError(
-        `Minimum order quantity is ${selectedOfferData.moq} ${selectedOfferData.unit}(s).`
+        t("purchasePlanner.minimumOrder", { quantity: selectedOfferData.moq, unit: selectedOfferData.unit })
       );
       return;
     }
@@ -125,7 +127,7 @@ function PurchasePlanner() {
     });
 
     setQuantity("1");
-    setSuccess("Item added to your purchase plan.");
+    setSuccess(t("purchasePlanner.itemAdded"));
   }
 
   function removeItem(offerId: string) {
@@ -140,7 +142,7 @@ function PurchasePlanner() {
     setSuccess("");
 
     if (items.length === 0) {
-      setError("Add at least one item before saving your plan.");
+      setError(t("purchasePlanner.emptyPlan"));
       return;
     }
 
@@ -157,12 +159,12 @@ function PurchasePlanner() {
       const updatedPlans = await getPurchasePlans();
       setPlans(updatedPlans);
       setItems([]);
-      setSuccess(`Purchase plan saved successfully. Reference: ${planId}`);
+      setSuccess(t("purchasePlanner.saved", { reference: planId }));
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to save purchase plan."
+          : t("purchasePlanner.saveFailure")
       );
     } finally {
       setSaving(false);
@@ -172,7 +174,7 @@ function PurchasePlanner() {
   if (loading) {
     return (
       <div className="auth-planner-state">
-        Loading purchase planner...
+        {t("purchasePlanner.loading")}
       </div>
     );
   }
@@ -181,8 +183,8 @@ function PurchasePlanner() {
     <div className="auth-planner-page">
       <div className="auth-planner-heading">
         <div>
-          <h2>Purchase Planner</h2>
-          <p>Plan purchases using available sample supplier offers.</p>
+          <h2>{t("nav.planner")}</h2>
+          <p>{t("purchasePlanner.subtitle")}</p>
         </div>
 
         <button
@@ -191,16 +193,14 @@ function PurchasePlanner() {
           disabled={saving}
         >
           <RefreshCw size={16} />
-          Refresh
+          {t("common.refresh")}
         </button>
       </div>
 
       <div className="auth-planner-notice">
         <AlertCircle size={19} />
         <p>
-          Supplier prices are simulated sample data. The planner saves
-          your selections to your authenticated shop's database.
-          No actual purchase or payment is made.
+          {t("purchasePlanner.notice")}
         </p>
       </div>
 
@@ -220,20 +220,20 @@ function PurchasePlanner() {
       <section className="auth-planner-section">
         <div className="auth-planner-section-heading">
           <div>
-            <h3>Add Products to Plan</h3>
-            <p>Select an offer and enter the required quantity.</p>
+            <h3>{t("purchasePlanner.addProducts")}</h3>
+            <p>{t("purchasePlanner.addDescription")}</p>
           </div>
         </div>
 
         <div className="auth-planner-form">
           <div className="auth-planner-field">
-            <label htmlFor="planner-offer">Supplier Offer</label>
+            <label htmlFor="planner-offer">{t("purchasePlanner.supplierOffer")}</label>
             <select
               id="planner-offer"
               value={selectedOffer}
               onChange={(event) => setSelectedOffer(event.target.value)}
             >
-              <option value="">Select a supplier offer</option>
+              <option value="">{t("purchasePlanner.selectOfferPlaceholder")}</option>
               {offers.map((offer) => (
                 <option key={offer.id} value={offer.id}>
                   {offer.product} — {offer.supplier} (
@@ -244,7 +244,7 @@ function PurchasePlanner() {
           </div>
 
           <div className="auth-planner-field">
-            <label htmlFor="planner-quantity">Quantity</label>
+            <label htmlFor="planner-quantity">{t("purchasePlanner.quantity")}</label>
             <input
               id="planner-quantity"
               type="number"
@@ -255,7 +255,7 @@ function PurchasePlanner() {
             />
             {selectedOfferData && (
               <small>
-                Minimum: {selectedOfferData.moq}{" "}
+                {t("purchasePlanner.minimumOnly", { quantity: selectedOfferData.moq })}{" "}
                 {selectedOfferData.unit}(s)
               </small>
             )}
@@ -267,7 +267,7 @@ function PurchasePlanner() {
             disabled={offers.length === 0}
           >
             <Plus size={17} />
-            Add Item
+            {t("purchasePlanner.addItem")}
           </button>
         </div>
       </section>
@@ -275,16 +275,16 @@ function PurchasePlanner() {
       <section className="auth-planner-section">
         <div className="auth-planner-section-heading">
           <div>
-            <h3>Current Purchase Plan</h3>
-            <p>{items.length} item(s) selected</p>
+            <h3>{t("purchasePlanner.currentPlan")}</h3>
+            <p>{t("purchasePlanner.selectedCount", { count: items.length })}</p>
           </div>
         </div>
 
         {items.length === 0 ? (
           <div className="auth-planner-empty">
             <Package size={30} />
-            <strong>No items added yet</strong>
-            <p>Select supplier offers above to start planning.</p>
+            <strong>{t("purchasePlanner.noItems")}</strong>
+            <p>{t("purchasePlanner.emptyDescription")}</p>
           </div>
         ) : (
           <>
@@ -292,12 +292,12 @@ function PurchasePlanner() {
               <table className="auth-planner-table">
                 <thead>
                   <tr>
-                    <th>Product</th>
-                    <th>Supplier</th>
-                    <th>Unit Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Action</th>
+                    <th>{t("purchasePlanner.product")}</th>
+                    <th>{t("purchasePlanner.supplier")}</th>
+                    <th>{t("purchasePlanner.unitPrice")}</th>
+                    <th>{t("purchasePlanner.quantity")}</th>
+                    <th>{t("purchasePlanner.subtotal")}</th>
+                    <th>{t("purchasePlanner.action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -325,7 +325,7 @@ function PurchasePlanner() {
                           <button
                             className="auth-planner-remove"
                             onClick={() => removeItem(item.offerId)}
-                            aria-label={`Remove ${offer.product}`}
+                            aria-label={t("purchasePlanner.removeProduct", { product: offer.product })}
                           >
                             <Trash2 size={16} />
                           </button>
@@ -338,7 +338,7 @@ function PurchasePlanner() {
             </div>
 
             <div className="auth-planner-total">
-              <span>Estimated Plan Total</span>
+              <span>{t("purchasePlanner.estimatedTotal")}</span>
               <strong>{formatCurrency(total)}</strong>
             </div>
 
@@ -349,7 +349,7 @@ function PurchasePlanner() {
                 disabled={saving}
               >
                 <ClipboardList size={17} />
-                {saving ? "Saving..." : "Save Purchase Plan"}
+                {saving ? t("purchasePlanner.saving") : t("purchasePlanner.savePlan")}
               </button>
             </div>
           </>
@@ -359,16 +359,16 @@ function PurchasePlanner() {
       <section className="auth-planner-section">
         <div className="auth-planner-section-heading">
           <div>
-            <h3>Saved Purchase Plans</h3>
-            <p>Your previously saved plans.</p>
+            <h3>{t("purchasePlanner.savedPlans")}</h3>
+            <p>{t("purchasePlanner.savedDescription")}</p>
           </div>
         </div>
 
         {plans.length === 0 ? (
           <div className="auth-planner-empty">
             <ClipboardList size={30} />
-            <strong>No saved plans yet</strong>
-            <p>Your saved purchase plans will appear here.</p>
+            <strong>{t("purchasePlanner.noSavedPlans")}</strong>
+            <p>{t("purchasePlanner.savedEmptyDescription")}</p>
           </div>
         ) : (
           <div className="auth-planner-saved-list">
@@ -376,11 +376,10 @@ function PurchasePlanner() {
               <div className="auth-planner-saved-card" key={plan.id}>
                 <div>
                   <strong>
-                    Purchase Plan ·{" "}
-                    {new Date(plan.created_at).toLocaleDateString("en-IN")}
+                    {t("purchasePlanner.planDate", { date: new Date(plan.created_at).toLocaleDateString(i18n.resolvedLanguage === "te" ? "te-IN" : i18n.resolvedLanguage === "hi" ? "hi-IN" : "en-IN") })}
                   </strong>
                   <small>
-                    {plan.purchase_plan_items.length} item(s) ·{" "}
+                    {t("purchasePlanner.planItemsCount", { count: plan.purchase_plan_items.length })} ·{" "}
                     {plan.status}
                   </small>
                 </div>

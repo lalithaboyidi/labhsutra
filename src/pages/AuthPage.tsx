@@ -13,11 +13,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { signIn, signUp } from "../lib/auth";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import "./AuthPage.css";
 
 function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   const isSignup = location.pathname === "/signup";
 
@@ -51,9 +54,7 @@ function AuthPage() {
         });
 
         if (!result.session) {
-          setAuthMessage(
-            "Account created! Please check your email to confirm your account, then log in."
-          );
+          setAuthMessage(t("auth.confirmEmail"));
           return;
         }
       } else {
@@ -63,9 +64,7 @@ function AuthPage() {
       navigate("/app", { replace: true });
     } catch (error) {
       setAuthError(
-        error instanceof Error
-          ? error.message
-          : "Authentication failed. Please try again."
+        t("auth.error")
       );
     } finally {
       setLoading(false);
@@ -84,54 +83,54 @@ function AuthPage() {
         </button>
 
         <div className="auth-message">
-          <span className="auth-eyebrow">
-            <Store size={15} /> SMART KIRANA MANAGEMENT
+            <span className="auth-eyebrow">
+            <Store size={15} /> {t("auth.eyebrow")}
           </span>
 
           <h1>
-            Run your shop.
+            {t("auth.hero1")}
             <br />
-            <span>Grow with confidence.</span>
+            <span>{t("auth.hero2")}</span>
           </h1>
 
           <p>
-            Keep your customer records, stock, suppliers and purchases
-            organised in one place.
+            {t("auth.heroText")}
           </p>
 
           <div className="auth-benefit">
             <ShieldCheck size={19} />
-            <span>One simple workspace for your business.</span>
+            <span>{t("auth.benefit")}</span>
           </div>
         </div>
 
         <div className="auth-left-footer">
-          Know your money. Plan your purchases. Grow your business.
+        {t("landing.footer")}
         </div>
       </div>
 
       <div className="auth-right">
+        <LanguageSwitcher />
         <button
           className="auth-back"
           onClick={() => navigate("/")}
         >
-          Back to home
+          {t("auth.backHome")}
         </button>
 
         <div className="auth-form-container">
           <div className="auth-form-heading">
             <span className="auth-eyebrow">
-              {isSignup ? "GET STARTED" : "WELCOME BACK"}
+              {isSignup ? t("landing.getStarted") : t("auth.welcomeBack")}
             </span>
 
             <h2>
-              {isSignup ? "Create your account" : "Welcome back"}
+              {isSignup ? t("auth.createTitle") : t("auth.welcomeBack")}
             </h2>
 
             <p>
               {isSignup
-                ? "Set up your shop workspace with LabhSutra."
-                : "Log in to manage your shop."}
+                ? t("auth.createText")
+                : t("auth.loginText")}
             </p>
           </div>
 
@@ -139,12 +138,12 @@ function AuthPage() {
             {isSignup && (
               <>
                 <label>
-                  Full Name
+                  {t("auth.fullName")}
                   <div className="auth-input-wrap">
                     <User size={17} />
                     <input
                       type="text"
-                      placeholder="Enter your full name"
+                      placeholder={t("auth.enterFullName")}
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       required
@@ -153,12 +152,12 @@ function AuthPage() {
                 </label>
 
                 <label>
-                  Shop Name
+                  {t("auth.shopName")}
                   <div className="auth-input-wrap">
                     <Store size={17} />
                     <input
                       type="text"
-                      placeholder="Enter your shop name"
+                      placeholder={t("auth.enterShopName")}
                       value={shopName}
                       onChange={(event) => setShopName(event.target.value)}
                       required
@@ -167,12 +166,12 @@ function AuthPage() {
                 </label>
 
                 <label>
-                  Phone Number
+                  {t("auth.phone")}
                   <div className="auth-input-wrap">
                     <Phone size={17} />
                     <input
                       type="tel"
-                      placeholder="10-digit mobile number"
+                      placeholder={t("auth.phonePlaceholder")}
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}
                       pattern="[0-9]{10}"
@@ -185,7 +184,7 @@ function AuthPage() {
             )}
 
             <label>
-              Email Address
+              {t("auth.email")}
               <div className="auth-input-wrap">
                 <Mail size={17} />
                 <input
@@ -199,12 +198,12 @@ function AuthPage() {
             </label>
 
             <label>
-              Password
+              {t("auth.password")}
               <div className="auth-input-wrap">
                 <Lock size={17} />
                 <input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder={t("auth.passwordPlaceholder")}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   minLength={6}
@@ -216,7 +215,7 @@ function AuthPage() {
                   className="auth-eye"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={
-                    showPassword ? "Hide password" : "Show password"
+                    showPassword ? t("auth.hidePassword") : t("auth.showPassword")
                   }
                 >
                   {showPassword ? (
@@ -254,10 +253,10 @@ function AuthPage() {
               disabled={loading}
             >
               {loading
-                ? "Please wait..."
+                ? t("auth.pleaseWait")
                 : isSignup
-                  ? "Create Account"
-                  : "Log In"}
+                  ? t("auth.createAccount")
+                  : t("auth.logIn")}
 
               {!loading && <ArrowRight size={17} />}
             </button>
@@ -265,28 +264,27 @@ function AuthPage() {
 
           <div className="auth-switch">
             {isSignup
-              ? "Already have an account?"
-              : "New to LabhSutra?"}
+              ? t("auth.haveAccount")
+              : t("auth.newHere")}
 
             <button
               onClick={() =>
                 navigate(isSignup ? "/login" : "/signup")
               }
             >
-              {isSignup ? "Log in" : "Create an account"}
+              {isSignup ? t("auth.logIn") : t("auth.createAccount")}
             </button>
           </div>
 
           <div className="auth-demo-link">
-            <span>Just exploring?</span>
+            <span>{t("auth.justExploring")}</span>
             <button onClick={() => navigate("/demo")}>
-              Explore the demo instead →
+              {t("auth.exploreDemoInstead")}
             </button>
           </div>
 
           <p className="auth-note">
-            Your account and shop information are securely managed through
-            Supabase.
+            {t("auth.accountSecurityNote")}
           </p>
         </div>
       </div>
