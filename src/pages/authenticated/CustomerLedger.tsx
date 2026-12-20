@@ -156,6 +156,7 @@ function CustomerLedger() {
     return `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
   }
 
+  // Add customer with duplicate checking
   async function handleAddCustomer() {
     const name = customerName.trim();
     const normalizedPhone = phone.trim();
@@ -163,6 +164,44 @@ function CustomerLedger() {
     if (!name || !/^\d{10}$/.test(normalizedPhone)) {
       setError("Enter a customer name and valid 10-digit phone number.");
       return;
+    }
+
+    // Normalize names and phone numbers before comparison
+    const normalizeName = (value: string) =>
+      value.trim().toLowerCase().replace(/\s+/g, " ");
+
+    const normalizePhone = (value: string) =>
+      value.replace(/\D/g, "");
+
+    // Find existing customers with the same phone number
+    const matchingPhoneCustomers = customers.filter(
+      (customer) =>
+        normalizePhone(customer.phone) === normalizePhone(normalizedPhone)
+    );
+
+    // Same name + same phone: block accidental duplicate
+    const exactDuplicate = matchingPhoneCustomers.some(
+      (customer) => normalizeName(customer.name) === normalizeName(name)
+    );
+
+    if (exactDuplicate) {
+  setError("This customer already exists.");
+
+  setCustomerName("");
+  setPhone("");
+  setShowCustomerForm(false);
+
+  return;
+}
+
+    // Same phone + different name: ask for confirmation
+    if (matchingPhoneCustomers.length > 0) {
+      const confirmed = window.confirm(
+        "Another customer already uses this phone number. " +
+        "Do you still want to add this customer?"
+      );
+
+      if (!confirmed) return;
     }
 
     try {

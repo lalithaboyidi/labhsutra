@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Mic,
   MicOff,
@@ -11,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import ReadAloudButton from "../../components/ReadAloudButton";
 import "./Billing.css";
 
 type Product = {
@@ -126,6 +128,7 @@ function cleanProductPhrase(value: string): string {
 }
 
 export default function Billing() {
+  const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -191,7 +194,7 @@ export default function Billing() {
       setCustomers(customerResult.data ?? []);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to load billing data."
+        t("billing.loadFailure")
       );
     } finally {
       setLoading(false);
@@ -207,7 +210,7 @@ export default function Billing() {
     setMessage("");
 
     if (product.quantity <= 0) {
-      setError(`${product.name} is out of stock.`);
+      setError(t("billing.productOutOfStock", { product: product.name }));
       return;
     }
 
@@ -219,7 +222,7 @@ export default function Billing() {
       if (existing) {
         if (existing.quantity >= product.quantity) {
           setError(
-            `Only ${product.quantity} units of ${product.name} available.`
+            t("billing.onlyUnitsProduct", { quantity: product.quantity, product: product.name })
           );
           return current;
         }
@@ -245,7 +248,7 @@ export default function Billing() {
 
           if (nextQuantity > item.product.quantity) {
             setError(
-              `Only ${item.product.quantity} units are available.`
+              t("billing.onlyUnits", { quantity: item.product.quantity })
             );
             return item;
           }
@@ -308,7 +311,7 @@ export default function Billing() {
     const normalized = normalizeText(text);
 
     if (!normalized) {
-      setError("Please enter or speak a product order.");
+      setError(t("billing.enterOrder"));
       return;
     }
 
@@ -361,7 +364,7 @@ export default function Billing() {
 
     if (requested.size === 0) {
       setError(
-        `Could not identify any products. Try: "2 rice and 1 oil".`
+        t("billing.noProductsMatched")
       );
       return;
     }
@@ -381,7 +384,7 @@ export default function Billing() {
 
       if (existingQuantity + quantity > product.quantity) {
         unmatched.push(
-          `${quantity} ${product.name} (only ${product.quantity - existingQuantity} available)`
+          t("billing.requestedUnavailable", { quantity, product: product.name, available: product.quantity - existingQuantity })
         );
         continue;
       }
@@ -413,13 +416,13 @@ export default function Billing() {
       });
 
       setMessage(
-        `${validItems.length} product(s) added. Please review your bill.`
+        t("billing.productsAdded", { count: validItems.length })
       );
     }
 
     if (unmatched.length > 0) {
       setError(
-        `Could not process: ${unmatched.join(", ")}. Please add or correct these manually.`
+        t("billing.unmatchedProducts", { products: unmatched.join(", ") })
       );
     }
   }
@@ -433,7 +436,7 @@ export default function Billing() {
 
     if (!Recognition) {
       setError(
-        "Voice input is not supported in this browser. Please use text billing."
+        t("billing.voiceUnsupported")
       );
       return;
     }
@@ -458,7 +461,7 @@ export default function Billing() {
     recognition.onerror = () => {
       setListening(false);
       setError(
-        "Voice recognition failed. Check microphone permission and try again."
+        t("billing.voiceFailed")
       );
     };
 
@@ -470,7 +473,7 @@ export default function Billing() {
       recognition.start();
     } catch {
       setListening(false);
-      setError("Unable to start microphone. Please try again.");
+      setError(t("billing.microphoneFailed"));
     }
   }
 
@@ -480,22 +483,22 @@ export default function Billing() {
     setLastBillId("");
 
     if (cart.length === 0) {
-      setError("Add at least one product before creating a bill.");
+      setError(t("billing.emptyBill"));
       return;
     }
 
     if (!Number.isFinite(paid) || paid < 0) {
-      setError("Enter a valid payment amount.");
+      setError(t("billing.invalidPayment"));
       return;
     }
 
     if (paid > total) {
-      setError("Payment cannot be greater than the bill total.");
+      setError(t("billing.paymentExceedsTotal"));
       return;
     }
 
     if (balance > 0 && !selectedCustomer) {
-      setError("Select a customer when recording an udhari balance.");
+      setError(t("billing.customerRequiredForCredit"));
       return;
     }
 
@@ -519,7 +522,7 @@ export default function Billing() {
 
       setLastBillId(String(data));
       setMessage(
-        "Bill created successfully! Stock and udhari have been updated."
+        t("speech.billSuccess")
       );
 
       setCart([]);
@@ -531,7 +534,7 @@ export default function Billing() {
       await loadData();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to create bill."
+        t("billing.createFailure")
       );
     } finally {
       setSaving(false);
@@ -541,7 +544,7 @@ export default function Billing() {
   if (loading) {
     return (
       <div className="billing-page">
-        <p>Loading billing workspace...</p>
+        <p>{t("billing.loading")}</p>
       </div>
     );
   }
@@ -550,8 +553,8 @@ export default function Billing() {
     <div className="billing-page">
       <div className="billing-heading">
         <div>
-          <h2>Billing & Sales</h2>
-          <p>Create customer bills and record udhari instantly.</p>
+          <h2>{t("billing.title")}</h2>
+          <p>{t("billing.subtitle")}</p>
         </div>
 
         <button
@@ -559,7 +562,7 @@ export default function Billing() {
           onClick={() => void loadData()}
         >
           <RefreshCw size={16} />
-          Refresh
+          {t("common.refresh")}
         </button>
       </div>
 
@@ -568,32 +571,37 @@ export default function Billing() {
       )}
 
       {message && (
-        <div className="billing-alert success">{message}</div>
+        <div className="billing-alert success">
+          <span>{message}</span>
+          <ReadAloudButton text={t("speech.billSuccess")} />
+        </div>
       )}
 
       {lastBillId && (
         <div className="billing-success">
           <Receipt size={20} />
           <div>
-            <strong>Bill saved successfully</strong>
-            <p>Bill reference: {lastBillId}</p>
+            <strong>{t("billing.billSaved")}</strong>
+            <p>{t("billing.billReference", { reference: lastBillId })}</p>
           </div>
+          <ReadAloudButton text={t("speech.billSaved", { reference: lastBillId })} />
         </div>
       )}
 
       <section className="voice-billing">
         <div>
           <h3>
-            <Mic size={19} /> Voice / Text Billing
+            <Mic size={19} /> {t("billing.voiceText")}
           </h3>
-          <p>Examples: 2 rice and 1 oil | one rice and two oil</p>
+          <p>{t("billing.voiceExamples")}</p>
+          <p>{t("billing.voiceEnglishOnly")}</p>
         </div>
 
         <div className="voice-input-row">
           <input
             value={voiceText}
             onChange={(event) => setVoiceText(event.target.value)}
-            placeholder="Type: 2 rice and 1 oil"
+            placeholder={t("billing.orderPlaceholder")}
           />
 
           <button
@@ -602,14 +610,14 @@ export default function Billing() {
             disabled={listening}
           >
             {listening ? <MicOff size={17} /> : <Mic size={17} />}
-            {listening ? "Listening..." : "Speak"}
+            {listening ? t("billing.listening") : t("billing.speak")}
           </button>
 
           <button
             className="voice-add-button"
             onClick={() => parseVoiceOrder(voiceText)}
           >
-            Add items
+            {t("billing.addItems")}
           </button>
         </div>
       </section>
@@ -617,15 +625,16 @@ export default function Billing() {
       <div className="billing-layout">
         <section className="product-section">
           <div className="billing-section-heading">
-            <h3>Choose Products</h3>
-            <span>{products.length} products</span>
+            <h3>{t("billing.chooseProducts")}</h3>
+            <span>{t("billing.productCount", { count: products.length })}</span>
           </div>
 
           <input
             className="product-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search products..."
+            placeholder={t("billing.searchProducts")}
+            aria-label={t("billing.searchProducts")}
           />
 
           <div className="billing-product-grid">
@@ -640,17 +649,17 @@ export default function Billing() {
                 <span>₹{product.unit_price.toFixed(2)}</span>
                 <small>
                   {product.quantity > 0
-                    ? `${product.quantity} in stock`
-                    : "Out of stock"}
+                    ? t("billing.inStock", { count: product.quantity })
+                    : t("billing.outOfStock")}
                 </small>
                 <span className="add-product">
-                  <Plus size={15} /> Add
+                  <Plus size={15} /> {t("common.add")}
                 </span>
               </button>
             ))}
 
             {filteredProducts.length === 0 && (
-              <p>No matching products found.</p>
+              <p>{t("billing.noMatchingProducts")}</p>
             )}
           </div>
         </section>
@@ -658,16 +667,16 @@ export default function Billing() {
         <section className="cart-section">
           <div className="billing-section-heading">
             <h3>
-              <ShoppingCart size={19} /> Current Bill
+              <ShoppingCart size={19} /> {t("billing.currentBill")}
             </h3>
-            <span>{cart.length} items</span>
+            <span>{t("billing.cartItems", { count: cart.length })}</span>
           </div>
 
           {cart.length === 0 ? (
             <div className="empty-cart">
               <ShoppingCart size={32} />
-              <p>Your bill is empty.</p>
-              <small>Add products to get started.</small>
+              <p>{t("billing.billEmpty")}</p>
+              <small>{t("billing.addProductsToStart")}</small>
             </div>
           ) : (
             <div className="cart-items">
@@ -676,7 +685,7 @@ export default function Billing() {
                   <div className="cart-item-info">
                     <strong>{item.product.name}</strong>
                     <small>
-                      ₹{item.product.unit_price.toFixed(2)} each
+                      {t("billing.priceEach", { price: `₹${item.product.unit_price.toFixed(2)}` })}
                     </small>
                   </div>
 
@@ -685,7 +694,7 @@ export default function Billing() {
                       onClick={() =>
                         changeQuantity(item.product.id, -1)
                       }
-                      aria-label={`Decrease ${item.product.name}`}
+                      aria-label={t("billing.decreaseProduct", { product: item.product.name })}
                     >
                       <Minus size={14} />
                     </button>
@@ -699,7 +708,7 @@ export default function Billing() {
                       disabled={
                         item.quantity >= item.product.quantity
                       }
-                      aria-label={`Increase ${item.product.name}`}
+                      aria-label={t("billing.increaseProduct", { product: item.product.name })}
                     >
                       <Plus size={14} />
                     </button>
@@ -717,7 +726,7 @@ export default function Billing() {
                     onClick={() =>
                       removeFromCart(item.product.id)
                     }
-                    aria-label={`Remove ${item.product.name}`}
+                    aria-label={t("billing.removeProduct", { product: item.product.name })}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -727,7 +736,7 @@ export default function Billing() {
           )}
 
           <div className="bill-form">
-            <label htmlFor="billing-customer">Customer</label>
+            <label htmlFor="billing-customer">{t("billing.customer")}</label>
 
             <select
               id="billing-customer"
@@ -737,7 +746,7 @@ export default function Billing() {
               }
             >
               <option value="">
-                Walk-in customer / Select if udhari
+                {t("billing.walkInCustomer")}
               </option>
 
               {customers.map((customer) => (
@@ -748,7 +757,7 @@ export default function Billing() {
               ))}
             </select>
 
-            <label htmlFor="billing-paid">Amount paid (₹)</label>
+            <label htmlFor="billing-paid">{t("billing.amountPaid")}</label>
 
             <input
               id="billing-paid"
@@ -760,31 +769,31 @@ export default function Billing() {
               onChange={(event) =>
                 setPaidAmount(event.target.value)
               }
-              placeholder={`Full payment: ₹${total.toFixed(2)}`}
+              placeholder={t("billing.fullPaymentPlaceholder", { amount: `₹${total.toFixed(2)}` })}
             />
 
-            <label htmlFor="billing-note">Note (optional)</label>
+            <label htmlFor="billing-note">{t("billing.noteOptional")}</label>
 
             <input
               id="billing-note"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Add a bill note"
+              placeholder={t("billing.billNotePlaceholder")}
             />
 
             <div className="bill-summary">
               <div>
-                <span>Subtotal</span>
+                <span>{t("billing.subtotal")}</span>
                 <strong>₹{total.toFixed(2)}</strong>
               </div>
 
               <div>
-                <span>Paid</span>
+                <span>{t("billing.paid")}</span>
                 <strong>₹{paid.toFixed(2)}</strong>
               </div>
 
               <div className="bill-due">
-                <span>Udhari / Balance due</span>
+                <span>{t("billing.balanceDue")}</span>
                 <strong>₹{balance.toFixed(2)}</strong>
               </div>
             </div>
@@ -795,7 +804,7 @@ export default function Billing() {
               disabled={saving || cart.length === 0}
             >
               <Receipt size={18} />
-              {saving ? "Creating bill..." : "Create Bill"}
+              {saving ? t("billing.creatingBill") : t("billing.createBill")}
             </button>
           </div>
         </section>

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Search, Package, MapPin, Clock, Phone, Tag } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "./SuppliersPrices.css";
 
 type Offer = {
@@ -26,6 +27,7 @@ const demoOffers: Offer[] = [
 ];
 
 function SuppliersPrices() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState("All Products");
 
@@ -49,34 +51,34 @@ function SuppliersPrices() {
     <div className="suppliers-page">
       <div className="suppliers-heading">
         <div>
-          <h2>Suppliers & Prices</h2>
-          <p>Compare wholesale offers and find suitable suppliers.</p>
+          <h2>{t("nav.suppliers")}</h2>
+          <p>{t("demoSuppliers.subtitle")}</p>
         </div>
-        <span className="demo-label">DEMO DATA</span>
+        <span className="demo-label">{t("common.demoData")}</span>
       </div>
 
       <div className="suppliers-notice">
         <Tag size={18} />
         <div>
-          <strong>Sample supplier offers</strong>
-          <p>These prices and supplier details are simulated for the LabhSutra MVP. Verify actual prices before purchasing.</p>
+          <strong>{t("demoSuppliers.sampleOffers")}</strong>
+          <p>{t("demoSuppliers.notice")}</p>
         </div>
       </div>
 
       <div className="suppliers-summary">
         <div className="supplier-summary-card">
           <Package size={20} />
-          <span>Available Offers</span>
+          <span>{t("demoSuppliers.availableOffers")}</span>
           <h3>{demoOffers.length}</h3>
         </div>
         <div className="supplier-summary-card">
           <MapPin size={20} />
-          <span>Sample Suppliers</span>
+          <span>{t("demoSuppliers.sampleSuppliers")}</span>
           <h3>{new Set(demoOffers.map((offer) => offer.supplier)).size}</h3>
         </div>
         <div className="supplier-summary-card">
           <Tag size={20} />
-          <span>Products Covered</span>
+          <span>{t("demoSuppliers.productsCovered")}</span>
           <h3>{new Set(demoOffers.map((offer) => offer.product)).size}</h3>
         </div>
       </div>
@@ -84,8 +86,8 @@ function SuppliersPrices() {
       <div className="suppliers-section">
         <div className="suppliers-section-heading">
           <div>
-            <h3>Compare Supplier Offers</h3>
-            <p>Compare prices, order quantities and delivery estimates.</p>
+            <h3>{t("demoSuppliers.compareOffers")}</h3>
+            <p>{t("demoSuppliers.compareDescription")}</p>
           </div>
         </div>
 
@@ -95,16 +97,18 @@ function SuppliersPrices() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search supplier, product or location..."
+              placeholder={t("demoSuppliers.search")}
+              aria-label={t("demoSuppliers.search")}
             />
           </div>
 
           <select
+            aria-label={t("demoSuppliers.filterProduct")}
             value={selectedProduct}
             onChange={(event) => setSelectedProduct(event.target.value)}
           >
             {products.map((product) => (
-              <option key={product} value={product}>{product}</option>
+              <option key={product} value={product}>{product === "All Products" ? t("demoSuppliers.allProducts") : product}</option>
             ))}
           </select>
         </div>
@@ -113,12 +117,12 @@ function SuppliersPrices() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Supplier</th>
-                <th>Product</th>
-                <th>Price / Unit</th>
-                <th>Minimum Order</th>
-                <th>Delivery</th>
-                <th>Contact</th>
+                <th>{t("demoSuppliers.supplier")}</th>
+                <th>{t("demoSuppliers.product")}</th>
+                <th>{t("demoSuppliers.priceUnit")}</th>
+                <th>{t("demoSuppliers.minimumOrder")}</th>
+                <th>{t("demoSuppliers.delivery")}</th>
+                <th>{t("demoSuppliers.contact")}</th>
               </tr>
             </thead>
             <tbody>
@@ -134,14 +138,14 @@ function SuppliersPrices() {
                   <td><span className="supplier-delivery"><Clock size={13} /> {offer.delivery}</span></td>
                   <td>
                     <a className="supplier-contact" href={`tel:${offer.phone}`}>
-                      <Phone size={13} /> Contact
+                      <Phone size={13} /> {t("demoSuppliers.contact")}
                     </a>
                   </td>
                 </tr>
               ))}
 
               {filteredOffers.length === 0 && (
-                <tr><td colSpan={6} className="suppliers-empty">No matching offers found.</td></tr>
+                <tr><td colSpan={6} className="suppliers-empty">{t("demoSuppliers.noOffers")}</td></tr>
               )}
             </tbody>
           </table>

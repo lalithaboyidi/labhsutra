@@ -1,6 +1,8 @@
 
 import { useMemo, useState } from "react";
 import { Search, Plus, Package, AlertTriangle, X, Boxes } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import ReadAloudButton from "../components/ReadAloudButton";
 import "./StockWatch.css";
 
 type Product = {
@@ -13,6 +15,7 @@ type Product = {
 };
 
 function StockWatch() {
+  const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([
     { id: 1, name: "Rice 25kg", category: "Grains", quantity: 8, reorderLevel: 10, price: 1250 },
     { id: 2, name: "Sugar 1kg", category: "Essentials", quantity: 35, reorderLevel: 15, price: 48 },
@@ -60,7 +63,7 @@ function StockWatch() {
         !Number.isInteger(qty) || qty < 0 ||
         !Number.isInteger(reorder) || reorder < 0 ||
         !Number.isFinite(cost) || cost <= 0) {
-      alert("Enter valid product details, quantities and price.");
+      alert(t("demoStock.invalidProduct"));
       return;
     }
 
@@ -88,7 +91,7 @@ function StockWatch() {
     const qty = Number(newQuantity);
 
     if (newQuantity === "" || !Number.isInteger(qty) || qty < 0) {
-      alert("Enter a valid non-negative whole number.");
+      alert(t("demoStock.invalidQuantity"));
       return;
     }
 
@@ -103,50 +106,50 @@ function StockWatch() {
   }
 
   function getStatus(product: Product) {
-    if (product.quantity === 0) return "Out of Stock";
-    if (product.quantity <= product.reorderLevel) return "Low Stock";
-    return "In Stock";
+    if (product.quantity === 0) return t("demoStock.outOfStock");
+    if (product.quantity <= product.reorderLevel) return t("demoStock.lowStock");
+    return t("demoStock.inStock");
   }
 
   return (
     <div className="stock-page">
       <div className="stock-heading">
         <div>
-          <h2>Stock Watch</h2>
-          <p>Monitor inventory levels and keep your store stocked.</p>
+          <h2>{t("nav.stock")}</h2>
+          <p>{t("demoStock.subtitle")}</p>
         </div>
         <button className="stock-primary-btn" onClick={() => setShowForm(true)}>
-          <Plus size={17} /> Add Product
+          <Plus size={17} /> {t("demoStock.addProduct")}
         </button>
       </div>
 
       <div className="stock-stats">
         <div className="stock-stat-card">
           <div className="stock-icon"><Package size={20} /></div>
-          <span>Total Products</span>
+          <span>{t("demoStock.totalProducts")}</span>
           <h3>{products.length}</h3>
-          <small>Products in inventory</small>
+          <small>{t("demoStock.productsInInventory")}</small>
         </div>
 
         <div className="stock-stat-card">
           <div className="stock-icon warning"><AlertTriangle size={20} /></div>
-          <span>Low Stock</span>
+          <span>{t("demoStock.lowStock")}</span>
           <h3>{lowStock.length}</h3>
-          <small>Products need restocking</small>
+          <small>{t("demoStock.needRestocking")}</small>
         </div>
 
         <div className="stock-stat-card">
           <div className="stock-icon danger"><Boxes size={20} /></div>
-          <span>Out of Stock</span>
+          <span>{t("demoStock.outOfStock")}</span>
           <h3>{outOfStock.length}</h3>
-          <small>Products unavailable</small>
+          <small>{t("demoStock.productsUnavailable")}</small>
         </div>
 
         <div className="stock-stat-card">
           <div className="stock-icon"><Package size={20} /></div>
-          <span>Inventory Value</span>
+          <span>{t("demoStock.inventoryValue")}</span>
           <h3>{formatCurrency(inventoryValue)}</h3>
-          <small>Based on current stock and unit prices</small>
+          <small>{t("demoStock.valueDescription")}</small>
         </div>
       </div>
 
@@ -154,10 +157,11 @@ function StockWatch() {
         <div className="stock-alert">
           <AlertTriangle size={20} />
           <div>
-            <strong>Restocking attention needed</strong>
+            <strong>{t("demoStock.restockAttention")}</strong>
             <p>
-              {lowStock.length} low-stock and {outOfStock.length} out-of-stock products need attention.
+              {t("demoStock.restockAlert", { low: lowStock.length, out: outOfStock.length })}
             </p>
+            <ReadAloudButton text={t("speech.stockAlert", { count: lowStock.length + outOfStock.length })} />
           </div>
         </div>
       )}
@@ -165,15 +169,16 @@ function StockWatch() {
       <div className="stock-section">
         <div className="stock-section-heading">
           <div>
-            <h3>Inventory</h3>
-            <p>Track product quantities and stock status.</p>
+            <h3>{t("demoStock.inventory")}</h3>
+            <p>{t("demoStock.inventoryDescription")}</p>
           </div>
           <div className="stock-search">
             <Search size={17} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search products..."
+              placeholder={t("demoStock.searchProducts")}
+              aria-label={t("demoStock.searchProducts")}
             />
           </div>
         </div>
@@ -182,13 +187,13 @@ function StockWatch() {
           <table className="stock-table">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Quantity</th>
-                <th>Reorder Level</th>
-                <th>Unit Price</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>{t("demoStock.product")}</th>
+                <th>{t("demoStock.category")}</th>
+                <th>{t("demoStock.quantity")}</th>
+                <th>{t("demoStock.reorderLevel")}</th>
+                <th>{t("demoStock.unitPrice")}</th>
+                <th>{t("demoStock.status")}</th>
+                <th>{t("demoStock.action")}</th>
               </tr>
             </thead>
             <tbody>
@@ -217,8 +222,8 @@ function StockWatch() {
                     <td>{formatCurrency(product.price)}</td>
                     <td>
                       <span className={`stock-status ${
-                        status === "In Stock" ? "available" :
-                        status === "Low Stock" ? "low" : "empty"
+                        status === t("demoStock.inStock") ? "available" :
+                        status === t("demoStock.lowStock") ? "low" : "empty"
                       }`}>
                         {status}
                       </span>
@@ -227,10 +232,10 @@ function StockWatch() {
                       {editingId === product.id ? (
                         <div className="stock-actions">
                           <button className="stock-save-btn" onClick={() => updateQuantity(product.id)}>
-                            Save
+                            {t("common.save")}
                           </button>
                           <button className="stock-cancel-btn" onClick={() => setEditingId(null)}>
-                            Cancel
+                            {t("common.cancel")}
                           </button>
                         </div>
                       ) : (
@@ -241,7 +246,7 @@ function StockWatch() {
                             setNewQuantity(String(product.quantity));
                           }}
                         >
-                          Update
+                          {t("demoStock.update")}
                         </button>
                       )}
                     </td>
@@ -249,7 +254,7 @@ function StockWatch() {
                 );
               })}
               {filteredProducts.length === 0 && (
-                <tr><td colSpan={7} className="stock-empty">No products found.</td></tr>
+                <tr><td colSpan={7} className="stock-empty">{t("demoStock.noProducts")}</td></tr>
               )}
             </tbody>
           </table>
@@ -260,26 +265,26 @@ function StockWatch() {
         <div className="stock-modal-backdrop">
           <div className="stock-modal">
             <div className="stock-modal-heading">
-              <h3>Add Product</h3>
-              <button onClick={() => setShowForm(false)}><X size={19} /></button>
+              <h3>{t("demoStock.addProduct")}</h3>
+              <button aria-label={t("common.closeMenu")} onClick={() => setShowForm(false)}><X size={19} /></button>
             </div>
 
-            <label>Product Name</label>
-            <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder="e.g. Rice 25kg" />
+            <label htmlFor="demo-product-name">{t("demoStock.productName")}</label>
+            <input id="demo-product-name" value={productName} onChange={(event) => setProductName(event.target.value)} placeholder={t("demoStock.productExample")} />
 
-            <label>Category</label>
-            <input value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Grains" />
+            <label htmlFor="demo-product-category">{t("demoStock.category")}</label>
+            <input id="demo-product-category" value={category} onChange={(event) => setCategory(event.target.value)} placeholder={t("demoStock.categoryExample")} />
 
-            <label>Current Quantity</label>
-            <input type="number" min="0" step="1" value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Enter quantity" />
+            <label htmlFor="demo-product-quantity">{t("demoStock.currentQuantity")}</label>
+            <input id="demo-product-quantity" type="number" min="0" step="1" value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder={t("demoStock.enterQuantity")} />
 
-            <label>Reorder Level</label>
-            <input type="number" min="0" step="1" value={reorderLevel} onChange={(event) => setReorderLevel(event.target.value)} placeholder="Enter minimum stock level" />
+            <label htmlFor="demo-product-reorder">{t("demoStock.reorderLevel")}</label>
+            <input id="demo-product-reorder" type="number" min="0" step="1" value={reorderLevel} onChange={(event) => setReorderLevel(event.target.value)} placeholder={t("demoStock.minimumStock")} />
 
-            <label>Unit Price (₹)</label>
-            <input type="number" min="0.01" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Enter unit price" />
+            <label htmlFor="demo-product-price">{t("demoStock.unitPriceRupees")}</label>
+            <input id="demo-product-price" type="number" min="0.01" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={t("demoStock.enterUnitPrice")} />
 
-            <button className="stock-primary-btn stock-submit" onClick={addProduct}>Save Product</button>
+            <button className="stock-primary-btn stock-submit" onClick={addProduct}>{t("demoStock.saveProduct")}</button>
           </div>
         </div>
       )}

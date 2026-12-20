@@ -9,35 +9,34 @@ import {
   Store,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import "./LandingPage.css";
 
 function LandingPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const features = [
     {
       icon: Wallet,
-      title: "Customer Ledger",
-      description:
-        "Track customer udhari, payments and outstanding balances in one place.",
+      title: t("landing.ledgerTitle"),
+      description: t("landing.ledgerText"),
     },
     {
       icon: Package,
-      title: "Stock Watch",
-      description:
-        "Monitor inventory, identify low-stock products and avoid stockouts.",
+      title: t("landing.stockTitle"),
+      description: t("landing.stockText"),
     },
     {
       icon: Truck,
-      title: "Supplier Comparison",
-      description:
-        "Compare supplier prices and make smarter purchasing decisions.",
+      title: t("landing.supplierTitle"),
+      description: t("landing.supplierText"),
     },
     {
       icon: ChartNoAxesCombined,
-      title: "Purchase Planner",
-      description:
-        "Plan purchases, respect minimum quantities and manage your budget.",
+      title: t("landing.plannerTitle"),
+      description: t("landing.plannerText"),
     },
   ];
 
@@ -50,22 +49,23 @@ function LandingPage() {
         </div>
 
         <div className="landing-nav-links">
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
+          <a href="#features">{t("landing.features")}</a>
+          <a href="#how-it-works">{t("landing.howItWorks")}</a>
         </div>
 
         <div className="landing-nav-actions">
+          <LanguageSwitcher />
           <button
             className="landing-login"
             onClick={() => navigate("/login")}
           >
-            Log in
+            {t("landing.login")}
           </button>
           <button
             className="landing-signup"
             onClick={() => navigate("/signup")}
           >
-            Get Started <ArrowRight size={16} />
+            {t("landing.getStarted")} <ArrowRight size={16} />
           </button>
         </div>
       </nav>
@@ -74,20 +74,19 @@ function LandingPage() {
         <section className="landing-hero">
           <div className="landing-hero-content">
             <span className="landing-eyebrow">
-              <Store size={15} /> BUILT FOR KIRANA BUSINESS OWNERS
+              <Store size={15} /> {t("landing.eyebrow")}
             </span>
 
             <h1>
-              Your shop.
+              {t("landing.heroLine1")}
               <br />
-              Your money.
+              {t("landing.heroLine2")}
               <br />
-              <span>Smarter decisions.</span>
+              <span>{t("landing.heroLine3")}</span>
             </h1>
 
             <p>
-              Manage customer credit, track stock, compare suppliers
-              and plan purchases — all from one simple platform.
+              {t("landing.heroText")}
             </p>
 
             <div className="landing-hero-actions">
@@ -95,65 +94,64 @@ function LandingPage() {
                 className="landing-primary"
                 onClick={() => navigate("/demo")}
               >
-                Explore Live Demo <ArrowRight size={18} />
+                {t("landing.exploreDemo")} <ArrowRight size={18} />
               </button>
 
               <button
                 className="landing-secondary"
                 onClick={() => navigate("/signup")}
               >
-                Create Free Account
+                {t("landing.createAccount")}
               </button>
             </div>
 
             <div className="landing-trust">
               <CheckCircle2 size={16} />
-              Simple to use · Designed for small businesses
+              {t("landing.trust")}
             </div>
           </div>
 
           <div className="landing-preview">
             <div className="preview-top">
               <div>
-                <span>SHOP OVERVIEW</span>
+                <span>{t("landing.shopOverview")}</span>
                 <h3>Krishna Stores</h3>
               </div>
-              <span className="preview-live">DEMO</span>
+              <span className="preview-live">{t("landing.demo")}</span>
             </div>
 
             <div className="preview-balance">
-              <span>Available Cash</span>
+              <span>{t("landing.availableCash")}</span>
               <strong>₹68,000</strong>
-              <small>Sample shop data</small>
+              <small>{t("landing.sampleData")}</small>
             </div>
 
             <div className="preview-stats">
               <div>
-                <span>Customer Dues</span>
+                <span>{t("landing.customerDues")}</span>
                 <strong>₹42,500</strong>
               </div>
               <div>
-                <span>Low Stock Items</span>
+                <span>{t("landing.lowStock")}</span>
                 <strong>08</strong>
               </div>
             </div>
 
             <div className="preview-activity">
-              <span>BUSINESS SNAPSHOT</span>
-              <div><span>Rice 25kg</span><strong>Low Stock</strong></div>
-              <div><span>Planned Purchases</span><strong>₹24,800</strong></div>
-              <div><span>Customer Records</span><strong>04</strong></div>
+              <span>{t("landing.snapshot")}</span>
+              <div><span>{t("landing.rice")}</span><strong>{t("landing.lowStock")}</strong></div>
+              <div><span>{t("landing.plannedPurchases")}</span><strong>₹24,800</strong></div>
+              <div><span>{t("landing.customerRecords")}</span><strong>04</strong></div>
             </div>
           </div>
         </section>
 
         <section className="landing-features" id="features">
           <div className="landing-section-heading">
-            <span>ONE PLATFORM, FOUR ESSENTIAL TOOLS</span>
-            <h2>Everything your shop needs to stay organised.</h2>
+            <span>{t("landing.toolsEyebrow")}</span>
+            <h2>{t("landing.toolsTitle")}</h2>
             <p>
-              Spend less time managing records and more time growing
-              your business.
+              {t("landing.toolsText")}
             </p>
           </div>
 
@@ -176,11 +174,10 @@ function LandingPage() {
 
         <section className="landing-how" id="how-it-works">
           <div>
-            <span>GET STARTED</span>
-            <h2>Better shop management starts here.</h2>
+            <span>{t("landing.getStarted")}</span>
+            <h2>{t("landing.howTitle")}</h2>
             <p>
-              Explore the sample experience first, or create an account
-              to manage your own shop.
+              {t("landing.howText")}
             </p>
           </div>
 
@@ -188,7 +185,7 @@ function LandingPage() {
             className="landing-primary"
             onClick={() => navigate("/demo")}
           >
-            Try LabhSutra <ArrowRight size={18} />
+            {t("landing.tryLabhSutra")} <ArrowRight size={18} />
           </button>
         </section>
       </main>
@@ -198,8 +195,8 @@ function LandingPage() {
           <div className="landing-logo">L</div>
           <span>LabhSutra</span>
         </div>
-        <p>Know your money. Plan your purchases. Grow your business.</p>
-        <small>© 2026 LabhSutra. All rights reserved.</small>
+        <p>{t("landing.footer")}</p>
+        <small>{t("landing.copyright")}</small>
       </footer>
     </div>
   );

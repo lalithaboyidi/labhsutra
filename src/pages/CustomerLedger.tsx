@@ -1,6 +1,7 @@
 import "./CustomerLedger.css";
 import { useMemo, useState } from "react";
 import { Search, Plus, IndianRupee, Users, Wallet, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 type Customer = {
   id: number;
@@ -19,6 +20,7 @@ type Transaction = {
 };
 
 function CustomerLedger() {
+  const { t } = useTranslation();
   const [customers, setCustomers] = useState<Customer[]>([
     { id: 1, name: "Ramesh Kumar", phone: "9876543210", outstanding: 4500 },
     { id: 2, name: "Sita Devi", phone: "9876543211", outstanding: 2800 },
@@ -56,7 +58,7 @@ function CustomerLedger() {
 
   function addCustomer() {
     if (!customerName.trim() || !/^\d{10}$/.test(phone.trim())) {
-      alert("Enter a customer name and valid 10-digit phone number.");
+      alert(t("demoLedger.invalidCustomer"));
       return;
     }
 
@@ -80,12 +82,12 @@ function CustomerLedger() {
     const customer = customers.find((item) => item.id === selectedCustomer);
 
     if (!customer || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      alert("Select a customer and enter a valid amount.");
+      alert(t("demoLedger.invalidTransaction"));
       return;
     }
 
     if (transactionType === "Payment" && numericAmount > customer.outstanding) {
-      alert("Payment cannot exceed the customer's outstanding balance.");
+      alert(t("demoLedger.paymentTooLarge"));
       return;
     }
 
@@ -123,49 +125,50 @@ function CustomerLedger() {
     <div className="ledger-page">
       <div className="ledger-heading">
         <div>
-          <h2>Customer Ledger</h2>
-          <p>Manage customer credit, payments and outstanding balances.</p>
+          <h2>{t("nav.ledger")}</h2>
+          <p>{t("demoLedger.subtitle")}</p>
         </div>
         <button className="ledger-primary-btn" onClick={() => setShowCustomerForm(true)}>
-          <Plus size={17} /> Add Customer
+          <Plus size={17} /> {t("demoLedger.addCustomer")}
         </button>
       </div>
 
       <div className="ledger-stats">
         <div className="ledger-stat-card">
           <div className="ledger-stat-icon"><Wallet size={20} /></div>
-          <span>Total Outstanding</span>
+          <span>{t("demoLedger.totalOutstanding")}</span>
           <h3>{formatCurrency(totalOutstanding)}</h3>
-          <small>Pending customer payments</small>
+          <small>{t("demoLedger.pendingPayments")}</small>
         </div>
 
         <div className="ledger-stat-card">
           <div className="ledger-stat-icon"><Users size={20} /></div>
-          <span>Total Customers</span>
+          <span>{t("demoLedger.totalCustomers")}</span>
           <h3>{customers.length}</h3>
-          <small>Customers in your ledger</small>
+          <small>{t("demoLedger.customersInLedger")}</small>
         </div>
 
         <div className="ledger-stat-card">
           <div className="ledger-stat-icon"><IndianRupee size={20} /></div>
-          <span>Customers with Dues</span>
+          <span>{t("demoLedger.customersWithDues")}</span>
           <h3>{customers.filter((customer) => customer.outstanding > 0).length}</h3>
-          <small>Customers with pending balances</small>
+          <small>{t("demoLedger.pendingBalances")}</small>
         </div>
       </div>
 
       <div className="ledger-section">
         <div className="ledger-section-heading">
           <div>
-            <h3>Customer Accounts</h3>
-            <p>View and manage individual customer balances.</p>
+            <h3>{t("demoLedger.customerAccounts")}</h3>
+            <p>{t("demoLedger.accountsDescription")}</p>
           </div>
           <div className="ledger-search">
             <Search size={17} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search customers..."
+              placeholder={t("demoLedger.searchCustomers")}
+              aria-label={t("demoLedger.searchCustomers")}
             />
           </div>
         </div>
@@ -174,11 +177,11 @@ function CustomerLedger() {
           <table className="ledger-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Phone Number</th>
-                <th>Outstanding</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>{t("demoLedger.customer")}</th>
+                <th>{t("demoLedger.phone")}</th>
+                <th>{t("demoLedger.outstanding")}</th>
+                <th>{t("demoLedger.status")}</th>
+                <th>{t("demoLedger.action")}</th>
               </tr>
             </thead>
             <tbody>
@@ -189,7 +192,7 @@ function CustomerLedger() {
                   <td><strong>{formatCurrency(customer.outstanding)}</strong></td>
                   <td>
                     <span className={`ledger-status ${customer.outstanding > 0 ? "pending" : "clear"}`}>
-                      {customer.outstanding > 0 ? "Pending" : "Clear"}
+                      {customer.outstanding > 0 ? t("demoLedger.pending") : t("demoLedger.clear")}
                     </span>
                   </td>
                   <td>
@@ -200,13 +203,13 @@ function CustomerLedger() {
                         setShowTransactionForm(true);
                       }}
                     >
-                      + Record
+                      + {t("demoLedger.record")}
                     </button>
                   </td>
                 </tr>
               ))}
               {filteredCustomers.length === 0 && (
-                <tr><td colSpan={5} className="ledger-empty">No customers found.</td></tr>
+                <tr><td colSpan={5} className="ledger-empty">{t("demoLedger.noCustomers")}</td></tr>
               )}
             </tbody>
           </table>
@@ -216,8 +219,8 @@ function CustomerLedger() {
       <div className="ledger-section">
         <div className="ledger-section-heading">
           <div>
-            <h3>Recent Transactions</h3>
-            <p>Latest credit and payment entries.</p>
+            <h3>{t("demoLedger.recentTransactions")}</h3>
+            <p>{t("demoLedger.recentDescription")}</p>
           </div>
         </div>
 
@@ -225,10 +228,10 @@ function CustomerLedger() {
           <table className="ledger-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Transaction</th>
-                <th>Amount</th>
-                <th>Date</th>
+                <th>{t("demoLedger.customer")}</th>
+                <th>{t("demoLedger.transaction")}</th>
+                <th>{t("demoLedger.amount")}</th>
+                <th>{t("demoLedger.date")}</th>
               </tr>
             </thead>
             <tbody>
@@ -237,7 +240,7 @@ function CustomerLedger() {
                   <td><strong>{transaction.customerName}</strong></td>
                   <td>
                     <span className={`ledger-status ${transaction.type === "Credit" ? "pending" : "clear"}`}>
-                      {transaction.type}
+                      {transaction.type === "Credit" ? t("demoLedger.credit") : t("demoLedger.payment")}
                     </span>
                   </td>
                   <td><strong>{formatCurrency(transaction.amount)}</strong></td>
@@ -245,7 +248,7 @@ function CustomerLedger() {
                 </tr>
               ))}
               {transactions.length === 0 && (
-                <tr><td colSpan={4} className="ledger-empty">No transactions yet.</td></tr>
+                <tr><td colSpan={4} className="ledger-empty">{t("demoLedger.noTransactions")}</td></tr>
               )}
             </tbody>
           </table>
@@ -256,14 +259,14 @@ function CustomerLedger() {
         <div className="ledger-modal-backdrop">
           <div className="ledger-modal">
             <div className="ledger-modal-heading">
-              <h3>Add Customer</h3>
-              <button onClick={() => setShowCustomerForm(false)}><X size={19} /></button>
+              <h3>{t("demoLedger.addCustomer")}</h3>
+              <button aria-label={t("common.closeMenu")} onClick={() => setShowCustomerForm(false)}><X size={19} /></button>
             </div>
-            <label>Customer Name</label>
-            <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Enter customer name" />
-            <label>Phone Number</label>
-            <input value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={10} inputMode="numeric" placeholder="10-digit phone number" />
-            <button className="ledger-primary-btn ledger-submit" onClick={addCustomer}>Save Customer</button>
+            <label htmlFor="demo-customer-name">{t("demoLedger.customerName")}</label>
+            <input id="demo-customer-name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder={t("demoLedger.enterCustomerName")} />
+            <label htmlFor="demo-customer-phone">{t("demoLedger.phone")}</label>
+            <input id="demo-customer-phone" value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={10} inputMode="numeric" placeholder={t("demoLedger.phonePlaceholder")} />
+            <button className="ledger-primary-btn ledger-submit" onClick={addCustomer}>{t("demoLedger.saveCustomer")}</button>
           </div>
         </div>
       )}
@@ -272,17 +275,17 @@ function CustomerLedger() {
         <div className="ledger-modal-backdrop">
           <div className="ledger-modal">
             <div className="ledger-modal-heading">
-              <h3>Record Transaction</h3>
-              <button onClick={() => setShowTransactionForm(false)}><X size={19} /></button>
+              <h3>{t("demoLedger.recordTransaction")}</h3>
+              <button aria-label={t("common.closeMenu")} onClick={() => setShowTransactionForm(false)}><X size={19} /></button>
             </div>
-            <label>Transaction Type</label>
-            <select value={transactionType} onChange={(event) => setTransactionType(event.target.value as "Credit" | "Payment")}>
-              <option value="Credit">Credit (Udhari)</option>
-              <option value="Payment">Payment Received</option>
+            <label htmlFor="demo-transaction-type">{t("demoLedger.transactionType")}</label>
+            <select id="demo-transaction-type" value={transactionType} onChange={(event) => setTransactionType(event.target.value as "Credit" | "Payment")}>
+              <option value="Credit">{t("demoLedger.creditUdhari")}</option>
+              <option value="Payment">{t("demoLedger.paymentReceived")}</option>
             </select>
-            <label>Amount (₹)</label>
-            <input type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Enter amount" />
-            <button className="ledger-primary-btn ledger-submit" onClick={addTransaction}>Save Transaction</button>
+            <label htmlFor="demo-transaction-amount">{t("demoLedger.amountRupees")}</label>
+            <input id="demo-transaction-amount" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={t("demoLedger.enterAmount")} />
+            <button className="ledger-primary-btn ledger-submit" onClick={addTransaction}>{t("demoLedger.saveTransaction")}</button>
           </div>
         </div>
       )}

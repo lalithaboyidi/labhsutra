@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Search,
   Package,
@@ -17,6 +18,7 @@ import {
 import "./SuppliersPrices.css";
 
 function SuppliersPrices() {
+  const { t } = useTranslation();
   const [offers, setOffers] = useState<SupplierOffer[]>([]);
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState("All Products");
@@ -39,9 +41,7 @@ function SuppliersPrices() {
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load supplier offers."
+              t("supplierScreen.loadFailure")
           );
         }
       } finally {
@@ -54,7 +54,7 @@ function SuppliersPrices() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   const products = useMemo(
     () => [
@@ -90,37 +90,35 @@ function SuppliersPrices() {
     <div className="auth-suppliers-page">
       <div className="auth-suppliers-heading">
         <div>
-          <h2>Suppliers & Prices</h2>
-          <p>Compare available sample wholesale offers.</p>
+          <h2>{t("nav.suppliers")}</h2>
+          <p>{t("supplierScreen.subtitle")}</p>
         </div>
 
         <span className="auth-suppliers-badge">
-          DATABASE-BACKED SAMPLE DATA
+          {t("supplierScreen.sampleBadge")}
         </span>
       </div>
 
       <div className="auth-suppliers-notice">
         <Tag size={19} />
         <div>
-          <strong>Simulated supplier offers</strong>
+          <strong>{t("supplierScreen.simulatedTitle")}</strong>
           <p>
-            These offers are stored in Supabase for demonstration.
-            They are not verified live supplier quotations.
-            Confirm actual prices and availability before purchasing.
+            {t("supplierScreen.notice")}
           </p>
         </div>
       </div>
 
       {loading ? (
         <div className="auth-suppliers-state">
-          Loading supplier offers...
+          {t("supplierScreen.loading")}
         </div>
       ) : error ? (
         <div className="auth-suppliers-state auth-suppliers-error">
           <AlertCircle size={20} />
           <div>
-            <strong>Unable to load offers</strong>
-            <p>{error}</p>
+            <strong>{t("supplierScreen.loadFailureTitle")}</strong>
+            <p>{t("supplierScreen.loadFailure")}</p>
           </div>
         </div>
       ) : (
@@ -128,13 +126,13 @@ function SuppliersPrices() {
           <div className="auth-suppliers-summary">
             <div className="auth-supplier-card">
               <Package size={20} />
-              <span>Available Offers</span>
+              <span>{t("supplierScreen.availableOffers")}</span>
               <h3>{offers.length}</h3>
             </div>
 
             <div className="auth-supplier-card">
               <MapPin size={20} />
-              <span>Sample Suppliers</span>
+              <span>{t("supplierScreen.sampleSuppliers")}</span>
               <h3>
                 {new Set(offers.map((offer) => offer.supplier)).size}
               </h3>
@@ -142,7 +140,7 @@ function SuppliersPrices() {
 
             <div className="auth-supplier-card">
               <Tag size={20} />
-              <span>Products Covered</span>
+              <span>{t("supplierScreen.productsCovered")}</span>
               <h3>{products.length - 1}</h3>
             </div>
           </div>
@@ -150,9 +148,9 @@ function SuppliersPrices() {
           <section className="auth-suppliers-section">
             <div className="auth-suppliers-section-heading">
               <div>
-                <h3>Compare Supplier Offers</h3>
+                <h3>{t("supplierScreen.compareOffers")}</h3>
                 <p>
-                  Review prices, minimum order quantities and delivery estimates.
+                  {t("supplierScreen.compareDescription")}
                 </p>
               </div>
             </div>
@@ -163,17 +161,19 @@ function SuppliersPrices() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search supplier, product or location..."
+                  placeholder={t("supplierScreen.search")}
+                  aria-label={t("supplierScreen.search")}
                 />
               </div>
 
               <select
+                aria-label={t("supplierScreen.filter")}
                 value={selectedProduct}
                 onChange={(event) => setSelectedProduct(event.target.value)}
               >
                 {products.map((product) => (
                   <option key={product} value={product}>
-                    {product}
+                    {product === "All Products" ? t("supplierScreen.allProducts") : product}
                   </option>
                 ))}
               </select>
@@ -183,12 +183,12 @@ function SuppliersPrices() {
               <table className="auth-suppliers-table">
                 <thead>
                   <tr>
-                    <th>Supplier</th>
-                    <th>Product</th>
-                    <th>Price / Unit</th>
-                    <th>Minimum Order</th>
-                    <th>Delivery</th>
-                    <th>Contact</th>
+                    <th>{t("supplierScreen.supplier")}</th>
+                    <th>{t("supplierScreen.product")}</th>
+                    <th>{t("supplierScreen.priceUnit")}</th>
+                    <th>{t("supplierScreen.minimumOrder")}</th>
+                    <th>{t("supplierScreen.delivery")}</th>
+                    <th>{t("supplierScreen.contact")}</th>
                   </tr>
                 </thead>
 
@@ -230,10 +230,10 @@ function SuppliersPrices() {
                             href={`tel:${offer.phone}`}
                           >
                             <Phone size={13} />
-                            Contact
+                            {t("supplierScreen.contact")}
                           </a>
                         ) : (
-                          <span>Not available</span>
+                          <span>{t("supplierScreen.notAvailable")}</span>
                         )}
                       </td>
                     </tr>
@@ -243,8 +243,8 @@ function SuppliersPrices() {
                     <tr>
                       <td colSpan={6} className="auth-suppliers-empty">
                         {offers.length === 0
-                          ? "No sample supplier offers are available."
-                          : "No matching offers found."}
+                          ? t("supplierScreen.noOffers")
+                          : t("supplierScreen.noMatches")}
                       </td>
                     </tr>
                   )}

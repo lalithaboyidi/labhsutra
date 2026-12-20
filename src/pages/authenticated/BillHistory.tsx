@@ -1,5 +1,6 @@
 import "./BillHistory.css";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { RefreshCw, Receipt } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
@@ -28,6 +29,7 @@ type Customer = {
 };
 
 function BillHistory() {
+  const { t, i18n } = useTranslation();
   const [bills, setBills] = useState<Bill[]>([]);
   const [items, setItems] = useState<BillItem[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -81,12 +83,12 @@ function BillHistory() {
       setCustomers(customerResult.data ?? []);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to load bill history."
+        t("billHistory.loadFailure")
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadBills();
@@ -101,29 +103,29 @@ function BillHistory() {
 
   const customerName = (id: string | null) =>
     customers.find((customer) => customer.id === id)?.name ??
-    (id ? "Customer" : "Walk-in customer");
+    (id ? t("billHistory.customer") : t("billHistory.walkInCustomer"));
 
   return (
     <div className="bill-history-page">
       <div className="bill-history-heading">
         <div>
-          <h2>Bill History</h2>
-          <p>View previously generated customer bills.</p>
+          <h2>{t("nav.history")}</h2>
+          <p>{t("billHistory.subtitle")}</p>
         </div>
 
         <button onClick={() => void loadBills()} disabled={loading}>
-          <RefreshCw size={16} /> Refresh
+          <RefreshCw size={16} /> {t("common.refresh")}
         </button>
       </div>
 
       {error && <div className="bill-history-error">{error}</div>}
 
       {loading ? (
-        <p>Loading bills...</p>
+        <p>{t("billHistory.loading")}</p>
       ) : bills.length === 0 ? (
         <div className="bill-history-empty">
           <Receipt size={32} />
-          <p>No bills generated yet.</p>
+          <p>{t("billHistory.empty")}</p>
         </div>
       ) : (
         <div className="bill-history-list">
@@ -138,10 +140,10 @@ function BillHistory() {
               <section className="bill-history-card" key={bill.id}>
                 <div className="bill-history-card-heading">
                   <div>
-                    <strong>Bill #{bill.id.slice(0, 8)}</strong>
+                    <strong>{t("billHistory.billNumber", { number: bill.id.slice(0, 8) })}</strong>
                     <p>{customerName(bill.customer_id)}</p>
                     <small>
-                      {new Date(bill.created_at).toLocaleString("en-IN")}
+                      {new Date(bill.created_at).toLocaleString(i18n.resolvedLanguage === "te" ? "te-IN" : i18n.resolvedLanguage === "hi" ? "hi-IN" : "en-IN")}
                     </small>
                   </div>
 
@@ -152,15 +154,15 @@ function BillHistory() {
 
                 <div className="bill-history-amounts">
                   <div>
-                    <span>Total</span>
+                    <span>{t("billHistory.total")}</span>
                     <strong>{currency(bill.subtotal)}</strong>
                   </div>
                   <div>
-                    <span>Paid</span>
+                    <span>{t("billHistory.paid")}</span>
                     <strong>{currency(bill.paid_amount)}</strong>
                   </div>
                   <div>
-                    <span>Due</span>
+                    <span>{t("billHistory.due")}</span>
                     <strong>{currency(bill.balance_due)}</strong>
                   </div>
                 </div>
@@ -171,13 +173,13 @@ function BillHistory() {
                     setExpandedBill(expanded ? "" : bill.id)
                   }
                 >
-                  {expanded ? "Hide items" : "View bill items"}
+                  {expanded ? t("billHistory.hideItems") : t("billHistory.viewItems")}
                 </button>
 
                 {expanded && (
                   <div className="bill-history-items">
                     {billItems.length === 0 ? (
-                      <p>No item details found.</p>
+                      <p>{t("billHistory.noItemDetails")}</p>
                     ) : (
                       billItems.map((item) => (
                         <div key={item.id}>
