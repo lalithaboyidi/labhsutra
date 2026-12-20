@@ -1,5 +1,5 @@
-
 import { supabase } from "../lib/supabase";
+import { secureRpc } from "../lib/secureRpc";
 
 export type InventoryProduct = {
   id: string;
@@ -34,17 +34,13 @@ export async function createInventoryProduct(product: {
   reorderLevel: number;
   unitPrice: number;
 }) {
-  const { data, error } = await supabase.rpc("create_product", {
+  return secureRpc("create_product", {
     p_name: product.name.trim(),
     p_category: product.category.trim() || null,
     p_quantity: product.quantity,
     p_reorder_level: product.reorderLevel,
     p_unit_price: product.unitPrice,
   });
-
-  if (error) throw error;
-
-  return data;
 }
 
 export async function recordInventoryMovement(movement: {
@@ -53,17 +49,10 @@ export async function recordInventoryMovement(movement: {
   quantityDelta: number;
   note?: string;
 }) {
-  const { data, error } = await supabase.rpc(
-    "record_inventory_movement",
-    {
-      p_product_id: movement.productId,
-      p_movement_type: movement.movementType,
-      p_quantity_delta: movement.quantityDelta,
-      p_note: movement.note?.trim() || null,
-    }
-  );
-
-  if (error) throw error;
-
-  return data;
+  return secureRpc("record_inventory_movement", {
+    p_product_id: movement.productId,
+    p_movement_type: movement.movementType,
+    p_quantity_delta: movement.quantityDelta,
+    p_note: movement.note?.trim() || null,
+  });
 }

@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -25,8 +25,11 @@ import {
 
 import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
+import AcceptInvitation from "./pages/AcceptInvitation";
 
 import Dashboard from "./pages/Dashboard";
+import AdminAudit from "./pages/AdminAudit";
+import TeamManagement from "./pages/TeamManagement";
 import CustomerLedger from "./pages/CustomerLedger";
 import StockWatch from "./pages/StockWatch";
 import DemoSuppliersPrices from "./pages/SuppliersPrices";
@@ -58,6 +61,7 @@ const appNavigation = [
   { label: "Stock Watch", path: "/app/stock", icon: Package },
   { label: "Suppliers & Prices", path: "/app/suppliers", icon: Truck },
   { label: "Purchase Planner", path: "/app/planner", icon: ClipboardList },
+  { label: "Team Management", path: "/app/team", icon: Users },
 ];
 
 function Workspace() {
@@ -90,7 +94,7 @@ function Workspace() {
           <div className="shop-avatar">KS</div>
           <div>
             <strong>Krishna Stores</strong>
-            <span>Shop Owner · Demo</span>
+            <span>Shop Owner Â· Demo</span>
           </div>
         </div>
 
@@ -99,6 +103,7 @@ function Workspace() {
         <nav className="navigation">
           {demoNavigation.map((item) => {
             const Icon = item.icon;
+
             return (
               <NavLink
                 key={item.path}
@@ -121,7 +126,7 @@ function Workspace() {
             <strong>Grow your business</strong>
             <p>Make smarter decisions with LabhSutra.</p>
           </div>
-          <div className="sidebar-footer">LabhSutra © 2026</div>
+          <div className="sidebar-footer">LabhSutra Â© 2026</div>
         </div>
       </aside>
 
@@ -324,7 +329,7 @@ function ProtectedWorkspace() {
             <span>Sign Out</span>
           </button>
 
-          <div className="sidebar-footer">LabhSutra © 2026</div>
+          <div className="sidebar-footer">LabhSutra Â© 2026</div>
         </div>
       </aside>
 
@@ -376,7 +381,11 @@ function App() {
       <Route path="/login" element={<AuthPage />} />
       <Route path="/signup" element={<AuthPage />} />
 
-      {/* Existing demo workspace */}
+      <Route
+        path="/accept-invitation"
+        element={<AcceptInvitation />}
+      />
+
       <Route path="/demo" element={<Workspace />}>
         <Route index element={<Dashboard />} />
         <Route path="ledger" element={<CustomerLedger />} />
@@ -385,33 +394,21 @@ function App() {
         <Route path="planner" element={<DemoPurchasePlanner />} />
       </Route>
 
-      {/* Single authenticated workspace for all four modules */}
       <Route path="/app" element={<ProtectedWorkspace />}>
         <Route index element={<Navigate to="ledger" replace />} />
-        <Route
-          path="ledger"
-          element={<AuthenticatedCustomerLedger />}
-        />
-        <Route
-          path="stock"
-          element={<AuthenticatedStockWatch />}
-        />
-        <Route
-          path="suppliers"
-          element={<SuppliersPrices />}
-        />
-        <Route
-          path="planner"
-          element={<PurchasePlanner />}
-        />
+        <Route path="ledger" element={<AuthenticatedCustomerLedger />} />
+        <Route path="stock" element={<AuthenticatedStockWatch />} />
+        <Route path="suppliers" element={<SuppliersPrices />} />
+        <Route path="planner" element={<PurchasePlanner />} />
+        <Route path="team" element={<TeamManagement />} />
+        <Route path="audit" element={<AdminAudit />} />
       </Route>
 
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
 
 export default App;
+
+

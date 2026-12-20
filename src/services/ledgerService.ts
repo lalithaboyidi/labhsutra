@@ -1,5 +1,6 @@
 
 import { supabase } from "../lib/supabase";
+import { secureRpc } from "../lib/secureRpc";
 
 export type LedgerCustomer = {
   id: string;
@@ -93,23 +94,17 @@ export async function addCustomer(name: string, phone: string) {
   return data;
 }
 
+
 export async function recordLedgerTransaction(data: {
   customerId: string;
   type: "credit" | "payment";
   amount: number;
   note?: string;
 }) {
-  const { data: transactionId, error } = await supabase.rpc(
-    "record_ledger_transaction",
-    {
-      p_customer_id: data.customerId,
-      p_type: data.type,
-      p_amount: data.amount,
-      p_note: data.note?.trim() || null,
-    }
-  );
-
-  if (error) throw error;
-
-  return transactionId;
+  return secureRpc("record_ledger_transaction", {
+    p_customer_id: data.customerId,
+    p_type: data.type,
+    p_amount: data.amount,
+    p_note: data.note?.trim() || null,
+  });
 }
